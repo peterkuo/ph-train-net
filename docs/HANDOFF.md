@@ -42,3 +42,11 @@
 
 1. **GH 發布員單線建倉與上架**：建立公開 GitHub Repo `ph-train-net`、推送 `main`、啟用 Pages、線上驗證 `index.html` / `version.js` / `offline.html` 與投遞目錄上架（依 `R181` 並標註 `data-region="PH"`）。
 2. **未來摘除 `Beta` 轉正前**：補齊全 18 語系 UI 翻譯並透過 `PERSONA-QA.md` 黑盒驗收；2027 年前檢視 `LAW_META.reviewDue` 更新菲律賓最新官方費率。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T14:08:39.159Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/ph-train-net（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/ph-train-net/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs ph-train-net --sync --queue` 投遞至 `webApps` 待合批收錄。
