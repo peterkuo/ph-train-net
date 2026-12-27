@@ -1,41 +1,44 @@
 # ph-train-net 接手紀錄
 
-## 施工前查核與適用條件
+## 基本資訊與發布狀態
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+- **專案定位**：`PH TRAIN Net Salary Calc`（菲律賓 TRAIN 稅與實領薪資試算），**(A) 類硬法規／硬格式地區限定 App**，ISO 3166-1 alpha-2 `data-region="PH"`。
+- **目前版本**：`v001 · Beta`（`version.js` 為 `v001`，頁首低調署名 `v001 · Beta by TaiOne`）。
+- **目前階段**：**已完成本機建置、硬防線全綠與評審團 2.1 驗收並乾淨提交本機 `main`，待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 `directory-queue`**（尚無 GitHub 遠端倉）。
 
-## 預覽編號
+## 評審團 2.1 與自動化硬防線實測紀錄（2026-12-27）
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+- **評審團 2.1 最終評分**：**94 / 100**（第 2 輪複驗通過；**0 P0 / 0 P1**；R105 / R110 / R099 / R053 / R127 / R130 合規底線全綠）。
+  - *第 1 輪（78/100）修正項目*：修正 `.live-strip` CSS 層疊順序使桌機正確隱藏、手機 `390×844` Payslip 表格改緊湊欄寬加 `.table-scroll` 消除 `SEMI-MO` 截斷、統一 `Salary Input` + `Sample`/`Clear` 單行不折行、補齊 `.money-input-wrap` R170 防溢位三行與半月子項 centavo 守恆。
+- **`node --test tools/verify.mjs`**：**20 / 20 PASS**（含 `LAW_META`、`reviewDue`、SSS 2025 15% 上下限／MPF／EC、PhilHealth 5%、Pag-IBIG ₱200 上限、TRAIN 累進稅率、MWE 免稅、13 個月薪 ₱90k 免稅額、centavo 零尾差守恆、CSV 公式注入防護、`[en]` + R127 隱藏 `#language`、18 語 `directory-names.json`、離線單檔白名單與 SW 一致性）。
+- **`stability-lint.mjs . --strict`**：**0 error / 0 warn**。
+- **`stability-smoke.mjs ph-train-net`**：**8 / 8 gates PASS**。
+- **雙端實機截圖實測（無頭 Edge，CDP 禁下載）**：
+  - 桌機 `1280×800`：`shRatio = 1.06`，左右雙欄一屏完整收盡，`headerHeight = 44px`，無水平溢位。
+  - 手機 `390×844`：`headerHeight = 44px`（≤ 56px），Calculate 分頁 `scrollWidth = 390`（`shRatio = 1.0`），Payslip 分頁 `scrollWidth = 390`（`shRatio = 1.31` ≤ 1.6），無溢位與遮擋。
 
-## 歷史版本
+## 18 語系一句話自然簡介草稿（R040，供公開目錄上架使用）
 
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
+- `en`: Calculate Philippines TRAIN Law income tax, 2025 SSS 15%, PhilHealth 5%, and Pag-IBIG payroll take-home pay offline.
+- `zh-TW`: 離線試算菲律賓 TRAIN 所得稅與 2025 年 SSS 15%、PhilHealth 5%、Pag-IBIG 勞健退實領薪資明細。
+- `zh-CN`: 离线试算菲律宾 TRAIN 所得税及 2025 年 SSS 15%、PhilHealth 5%、Pag-IBIG 社保扣除与实领工资。
+- `ja`: フィリピンの TRAIN 所得税・2025年 SSS 15%・PhilHealth 5%・Pag-IBIG 控除と手取り給与をオフラインで試算。
+- `ko`: 필리핀 TRAIN 소득세와 2025년 SSS 15%, PhilHealth 5%, Pag-IBIG 공제 후 실수령액을 오프라인으로 계산합니다.
+- `es`: Calcula sin conexión el impuesto TRAIN de Filipinas y las deducciones de SSS 15%, PhilHealth 5% y Pag-IBIG.
+- `pt`: Calcule offline o imposto TRAIN das Filipinas e os descontos de SSS 15%, PhilHealth 5% e Pag-IBIG no salário líquido.
+- `fr`: Calculez hors ligne l’impôt philippin TRAIN et les cotisations SSS 15 %, PhilHealth 5 % et Pag-IBIG sur le salaire net.
+- `de`: Berechnen Sie das philippinische Nettogehalt mit TRAIN-Steuer sowie SSS 15 %, PhilHealth 5 % und Pag-IBIG offline.
+- `it`: Calcola offline lo stipendio netto nelle Filippine con imposta TRAIN, SSS 15%, PhilHealth 5% e Pag-IBIG.
+- `ru`: Офлайн-расчёт чистой зарплаты на Филиппинах по налогу TRAIN с учётом SSS 15%, PhilHealth 5% и Pag-IBIG.
+- `tr`: Filipinler TRAIN gelir vergisi ile 2025 SSS %15, PhilHealth %5 ve Pag-IBIG kesintili net maaşını çevrimdışı hesaplayın.
+- `ar`: احسب صافي الراتب في الفلبين دون إنترنت وفق ضريبة TRAIN واشتراكات SSS 15% وPhilHealth 5% وPag-IBIG.
+- `hi`: फ़िलीपींस के TRAIN आयकर, 2025 SSS 15%, PhilHealth 5% और Pag-IBIG कटौती के साथ शुद्ध वेतन की ऑफ़लाइन गणना करें।
+- `bn`: ফিলিপাইনের TRAIN আয়কর, 2025 SSS 15%, PhilHealth 5% ও Pag-IBIG কর্তনসহ নিট বেতন অফলাইনে হিসাব করুন।
+- `id`: Hitung gaji bersih Filipina secara luring dengan pajak TRAIN serta potongan SSS 15%, PhilHealth 5%, dan Pag-IBIG.
+- `vi`: Tính lương thực lĩnh tại Philippines ngoại tuyến theo thuế TRAIN, SSS 15% (2025), PhilHealth 5% và Pag-IBIG.
+- `th`: คำนวณเงินเดือนสุทธิฟิลิปปินส์แบบออฟไลน์ตามภาษี TRAIN พร้อมหัก SSS 15% (2025), PhilHealth 5% และ Pag-IBIG
 
-## 正式站瀏覽統計
+## 後續待辦（交由 GH 發布員與未來轉正時處理）
 
-- 使用 taione 的 GoatCounter，限定正式站 /ph-train-net/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
-
-## 共用測試清單
-
-依 webapp-kit 的 publishing.md 把 ph-train-net 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
-
-## GitHub 公開目錄與頂端驗收
-
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+1. **GH 發布員單線建倉與上架**：建立公開 GitHub Repo `ph-train-net`、推送 `main`、啟用 Pages、線上驗證 `index.html` / `version.js` / `offline.html` 與投遞目錄上架（依 `R181` 並標註 `data-region="PH"`）。
+2. **未來摘除 `Beta` 轉正前**：補齊全 18 語系 UI 翻譯並透過 `PERSONA-QA.md` 黑盒驗收；2027 年前檢視 `LAW_META.reviewDue` 更新菲律賓最新官方費率。

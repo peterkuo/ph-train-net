@@ -9,6 +9,7 @@ import { isAllowedPreviewFile } from './preview.mjs';
 import { validateDirectoryNames } from './directory-names.mjs';
 
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
+const calc = createRequire(import.meta.url)('../calc.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
 test('manual update instructions require a visible update control', () => {
@@ -19,17 +20,112 @@ test('manual update instructions require a visible update control', () => {
   assert.doesNotMatch(read('offline.html'), /data-text="(?:updates|browserUpdates|downloadHelp)"/);
 });
 
-test('18 languages, complete labels and primary language fallback', () => {
-  assert.equal(Object.keys(messages).length,18);
+test('(A) PH region-locked UI supports en with safe fallback and hides #language (R127)', () => {
+  assert.deepEqual(Object.keys(messages), ['en']);
   for (const [lang, t] of Object.entries(messages)) {
-    assert.equal(detectLanguage([lang]),lang);
-    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
-    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],field);
+    assert.equal(detectLanguage([lang]), lang);
+    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(), lang + ' ' + field);
+    for (const [, field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field], field);
   }
-  assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
-  assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
-  assert.equal(detectLanguage(['zh-Hans-HK']),'zh-CN');
-  assert.equal(detectLanguage([], 'fr-CA'),'fr');
+  assert.equal(detectLanguage(['tl-PH', 'en-US']), 'en');
+  assert.equal(detectLanguage(['zh-TW']), 'en');
+  assert.equal(detectLanguage([], 'fil'), 'en');
+  const html = read('index.html');
+  assert.match(html, /data-region="PH"/);
+  assert.doesNotMatch(html.match(/<header\b[\s\S]*?<\/header>/i)?.[0] || '', /id="language"/);
+  assert.match(html, /class="lang-row"[^>]*\bhidden\b/);
+});
+
+test('PH TRAIN Law + SSS 2025 + PhilHealth 5% + Pag-IBIG PHP 200 calculation accuracy and LAW_META', () => {
+  assert.equal(calc.LAW_META.region, 'PH');
+  assert.equal(calc.LAW_META.taxYear, '2025-2026');
+  assert.ok(calc.LAW_META.effectiveFrom && calc.LAW_META.reviewDue && calc.LAW_META.authority && calc.LAW_META.officialUrl);
+  assert.equal(calc.isLawReviewDue(new Date(Date.UTC(2026, 11, 27))), false);
+  assert.equal(calc.isLawReviewDue(new Date(Date.UTC(2027, 0, 2))), true);
+
+  // Zero salary boundary
+  const zero = calc.evaluatePayroll({ payPeriod: 'monthly', basicInputCents: 0, taxableAllowCents: 0, deMinimisCents: 0 });
+  assert.equal(zero.monthly.grossCents, 0);
+  assert.equal(zero.monthly.statutoryEeCents, 0);
+  assert.equal(zero.monthly.taxCents, 0);
+  assert.equal(zero.monthly.netCents, 0);
+
+  // SSS 2025 15% schedule boundaries: floor (<= 5,249.99 -> MSC 5,000) & ceiling (>= 34,750 -> MSC 35,000)
+  const sssFloor = calc.calculateSss(500_000);
+  assert.equal(sssFloor.mscCents, 500_000);
+  assert.equal(sssFloor.eeCents, 25_000);   // PHP 250
+  assert.equal(sssFloor.erCents, 51_000);   // PHP 500 + PHP 10 EC
+
+  const sssStep = calc.calculateSss(525_000);
+  assert.equal(sssStep.mscCents, 550_000);
+  assert.equal(sssStep.eeCents, 27_500);
+
+  const sssCeil = calc.calculateSss(4_500_000); // PHP 45,000
+  assert.equal(sssCeil.mscCents, 3_500_000);
+  assert.equal(sssCeil.eeRegCents, 100_000); // PHP 1,000
+  assert.equal(sssCeil.eeMpfCents, 75_000);  // PHP 750
+  assert.equal(sssCeil.eeCents, 175_000);    // PHP 1,750
+  assert.equal(sssCeil.erCents, 353_000);    // PHP 2,000 + PHP 1,500 + PHP 30 EC
+
+  // PhilHealth 5% floor (<= 10k) and ceiling (>= 100k)
+  const phFloor = calc.calculatePhilHealth(800_000);
+  assert.equal(phFloor.eeCents, 25_000);
+  assert.equal(phFloor.erCents, 25_000);
+  const phMid = calc.calculatePhilHealth(4_500_000);
+  assert.equal(phMid.eeCents, 112_500);      // PHP 1,125
+  assert.equal(phMid.erCents, 112_500);
+  const phCeil = calc.calculatePhilHealth(15_000_000);
+  assert.equal(phCeil.eeCents, 250_000);     // PHP 2,500
+  assert.equal(phCeil.erCents, 250_000);
+
+  // Pag-IBIG 1% <= 1,500, 2% > 1,500 capped at PHP 10,000 MFS (PHP 200)
+  assert.equal(calc.calculatePagIbig(150_000).eeCents, 1_500);
+  assert.equal(calc.calculatePagIbig(800_000).eeCents, 16_000);
+  assert.equal(calc.calculatePagIbig(4_500_000).eeCents, 20_000);
+  assert.equal(calc.calculatePagIbig(4_500_000).erCents, 20_000);
+
+  // Standard PHP 45,000/mo + PHP 2,000 de minimis sample + zero-centavo conservation
+  const sample = calc.evaluatePayroll({
+    payPeriod: 'monthly',
+    basicInputCents: 4_500_000,
+    taxableAllowCents: 0,
+    deMinimisCents: 200_000,
+    isMwe: false,
+    auto13th: true
+  });
+  // Statutory EE = 1750 + 1125 + 200 = 3075 PHP; Taxable = 45000 - 3075 = 41925 PHP
+  // Tax = 1875 + 20% * (41925 - 33333) = 1875 + 1718.40 = 3593.40 PHP
+  assert.equal(sample.monthly.statutoryEeCents, 307_500);
+  assert.equal(sample.monthly.taxableCents, 4_192_500);
+  assert.equal(sample.monthly.taxCents, 359_340);
+  assert.equal(sample.monthly.netCents, 4_033_160); // 47,000 - 3,075 - 3,593.40
+  assert.equal(
+    sample.monthly.netCents + sample.monthly.statutoryEeCents + sample.monthly.taxCents,
+    sample.monthly.grossCents
+  );
+  assert.equal(
+    sample.semiMonthly.netCents + sample.semiMonthly.statutoryEeCents + sample.semiMonthly.taxCents,
+    sample.semiMonthly.grossCents
+  );
+  assert.equal(
+    sample.semiMonthly.basicCents + sample.semiMonthly.taxAllowCents + sample.semiMonthly.deMinimisCents,
+    sample.semiMonthly.grossCents
+  );
+
+  // MWE tax-exempt & 13th-month PHP 90k exemption
+  const mwe = calc.evaluatePayroll({ payPeriod: 'monthly', basicInputCents: 2_500_000, isMwe: true });
+  assert.equal(mwe.monthly.taxCents, 0);
+  assert.equal(sample.annual.exemptBonusCents, 4_500_000);
+  assert.equal(sample.annual.taxableBonusCents, 0);
+
+  // High salary exceeding 90k 13th-month cap
+  const exec = calc.evaluatePayroll({ payPeriod: 'monthly', basicInputCents: 12_000_000, auto13th: true });
+  assert.equal(exec.annual.exemptBonusCents, 9_000_000);
+  assert.equal(exec.annual.taxableBonusCents, 3_000_000);
+
+  // CSV formula injection defense (R190)
+  assert.equal(calc.sanitizeCsvCell('=SUM(A1:A2)'), "'=SUM(A1:A2)");
+  assert.equal(calc.sanitizeCsvCell('+100'), "'+100");
 });
 
 test('one portable file with same version and full license', () => {
@@ -107,9 +203,7 @@ test('Help distinguishes browser and installed updates from fixed offline files'
     assert.ok(t.updates.includes(t.checkUpdate) && t.downloadHelp.includes('HTML'));
     assert.ok(t.updates && t.browserUpdates && t.updates !== t.browserUpdates && t.fixedVersion.includes('HTML'));
   }
-  assert.equal(messages['zh-TW'].checkUpdate,'檢查更新並安裝');
   assert.match(page, /<dialog\b(?:(?!<\/dialog>)[\s\S])*id="update"/);
-  assert.match(messages['zh-TW'].fixedVersion, /即使連網也不會自動更新/);
 });
 
 test('a download keeps the blank HTML for the displayed release', async () => {
@@ -200,13 +294,10 @@ test('reserve extra space below the top inset', () => {
   assert.match(css, /--top-gap:\s*[1-9]\d*px/);
 });
 
-test('localized public directory names', t => {
+test('localized public directory names cover all 18 languages', () => {
   const names = JSON.parse(read('tools/directory-names.json'));
-  assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
-  if (Object.values(names).every(name => name === '')) {
-    return t.skip('Starter only. Fill all 18 names in tools/directory-names.json before publishing.');
-  }
-  validateDirectoryNames(names);
+  assert.equal(Object.keys(names).length, 18);
+  validateDirectoryNames(names, 'ph-train-net');
 });
 
 test('browser launches advance independently from installed windows, including offline retries',async()=>{

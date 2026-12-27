@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="PH">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="ph-train-net — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Philippines TRAIN Law (RA 10963) net salary calculator with 2025 SSS 15% table, PhilHealth 5%, and Pag-IBIG PHP 200 payroll breakdown. Offline &amp; private.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="ph-train-net">
-  <meta property="og:description" content="ph-train-net — a simple offline counter for phones, tablets and desktops.">
-  <title>ph-train-net</title>
+  <meta property="og:title" content="PH TRAIN Net Salary Calc">
+  <meta property="og:description" content="Philippines TRAIN Law progressive income tax + 2025 SSS 15%, PhilHealth 5%, and Pag-IBIG PHP 200 net salary breakdown.">
+  <title>PH TRAIN Net Salary Calc</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -24,29 +25,322 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">ph-train-net</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  <main data-region="PH">
+    <header class="app-header">
+      <div class="brand">
+        <div class="title-row">
+          <strong data-text="appTitle">PH TRAIN Net Salary</strong>
+          <span class="region-pill" data-text="regionBadge" dir="ltr">PH</span>
+        </div>
+        <span class="meta-ver" dir="ltr">
+          <small id="version">v001</small>
+          <small>· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; Schedules" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawReviewBanner" class="review-banner" role="status" hidden>
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg>
+      <span id="lawReviewText"></span>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button id="tabCalc" type="button" role="tab" aria-selected="true" aria-controls="panelCalc" data-text="tabCalc">Calculate</button>
+      <button id="tabPayslip" type="button" role="tab" aria-selected="false" aria-controls="panelResult" data-text="tabPayslip">Payslip</button>
+      <button id="tabSchedules" type="button" role="tab" aria-selected="false" aria-controls="panelSchedules" data-text="tabSchedules">2025–26 Rates</button>
+    </nav>
+
+    <div class="workspace">
+      <section id="panelCalc" class="panel is-active" aria-labelledby="tabCalc">
+        <button id="mobileLiveStrip" type="button" class="live-strip">
+          <span class="live-strip-top">
+            <span data-text="liveStripLabel">Est. Net Take-Home / mo</span>
+            <strong id="mobileStripNet" class="num" dir="ltr">&#x20B1;0.00</strong>
+          </span>
+          <span id="mobileStripSub" class="live-strip-sub num" dir="ltr">Cutoff &#x20B1;0.00 · View Payslip →</span>
+        </button>
+
+        <div class="card input-card">
+          <div class="card-head">
+            <h1 class="card-title" data-text="inputCardTitle">Salary Input</h1>
+            <div class="quick-actions">
+              <button id="sampleBtn" type="button" class="btn-ghost" data-text="loadSample">Sample</button>
+              <button id="clearBtn" type="button" class="btn-ghost-danger" data-text="clear">Clear</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label" data-text="payBasisLabel">Entered salary basis</span>
+            <div class="seg-row" role="group" aria-label="Entered salary basis">
+              <button id="basisMonthly" type="button" class="seg-btn" data-basis="monthly" aria-pressed="true" data-text="basisMonthly">Monthly</button>
+              <button id="basisSemi" type="button" class="seg-btn" data-basis="semi-monthly" aria-pressed="false" data-text="basisSemi">Semi-Monthly</button>
+              <button id="basisAnnual" type="button" class="seg-btn" data-basis="annual" aria-pressed="false" data-text="basisAnnual">Annual ÷ 12</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="basicSalary" class="field-label" data-text="basicSalaryLabel">Basic Salary (PHP)</label>
+            <div class="money-input-wrap">
+              <span class="currency-prefix" aria-hidden="true">&#x20B1;</span>
+              <input id="basicSalary" type="text" inputmode="decimal" size="1" autocomplete="off" placeholder="45,000.00" dir="ltr" value="45000">
+            </div>
+            <div class="preset-row" role="group" aria-label="Quick salary presets">
+              <button type="button" class="preset-btn" data-preset="18000" dir="ltr">&#x20B1;18k</button>
+              <button type="button" class="preset-btn" data-preset="25000" dir="ltr">&#x20B1;25k</button>
+              <button type="button" class="preset-btn" data-preset="45000" dir="ltr">&#x20B1;45k</button>
+              <button type="button" class="preset-btn" data-preset="80000" dir="ltr">&#x20B1;80k</button>
+              <button type="button" class="preset-btn" data-preset="150000" dir="ltr">&#x20B1;150k</button>
+            </div>
+          </div>
+
+          <details id="exceptionsDetails" class="exceptions-box">
+            <summary data-text="exceptionsSummary">Allowances, 13th-Month &amp; Exceptions</summary>
+            <div class="exceptions-grid">
+              <label class="field-group">
+                <span class="field-label" data-text="taxableAllowLabel">Taxable Allowance / OT (PHP/mo)</span>
+                <div class="money-input-wrap">
+                  <span class="currency-prefix" aria-hidden="true">&#x20B1;</span>
+                  <input id="taxableAllow" type="text" inputmode="decimal" size="1" autocomplete="off" placeholder="0.00" dir="ltr" value="0">
+                </div>
+              </label>
+
+              <label class="field-group">
+                <span class="field-label" data-text="deMinimisLabel">Non-Taxable De Minimis (PHP/mo)</span>
+                <div class="money-input-wrap">
+                  <span class="currency-prefix" aria-hidden="true">&#x20B1;</span>
+                  <input id="deMinimis" type="text" inputmode="decimal" size="1" autocomplete="off" placeholder="2,000.00" dir="ltr" value="2000">
+                </div>
+                <small class="hint-text" data-text="deMinimisHint">BIR-exempt allowances (e.g. rice subsidy &lt;= PHP 2,000/mo, uniform, medical).</small>
+              </label>
+
+              <label class="check-row">
+                <input id="mweToggle" type="checkbox">
+                <span data-text="mweLabel">Minimum Wage Earner (MWE — 0% TRAIN tax exempt)</span>
+              </label>
+
+              <label class="check-row">
+                <input id="auto13thToggle" type="checkbox" checked>
+                <span data-text="auto13thLabel">Include standard 1x monthly 13th-month pay (exempt up to PHP 90,000/yr)</span>
+              </label>
+
+              <label id="custom13thWrap" class="field-group" hidden>
+                <span class="field-label" data-text="custom13thLabel">Annual 13th-Month &amp; Bonuses (PHP/yr)</span>
+                <div class="money-input-wrap">
+                  <span class="currency-prefix" aria-hidden="true">&#x20B1;</span>
+                  <input id="custom13th" type="text" inputmode="decimal" size="1" autocomplete="off" placeholder="0.00" dir="ltr" value="0">
+                </div>
+              </label>
+            </div>
+          </details>
+
+          <div class="bracket-strip">
+            <div class="bracket-head">
+              <span class="field-label" data-text="bracketTitle">TRAIN Law Marginal Bracket</span>
+              <strong id="bracketBadge" class="bracket-badge num" dir="ltr">20%</strong>
+            </div>
+            <div class="tier-bar" aria-hidden="true">
+              <span class="tier-seg" data-tier="b0">0%</span>
+              <span class="tier-seg" data-tier="b15">15%</span>
+              <span class="tier-seg" data-tier="b20">20%</span>
+              <span class="tier-seg" data-tier="b25">25%</span>
+              <span class="tier-seg" data-tier="b30">30%</span>
+              <span class="tier-seg" data-tier="b35">35%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card sched-inline-card">
+          <div class="sched-inline-head">
+            <strong data-text="schedContribTitle">Mandatory Contributions (2025–2026)</strong>
+          </div>
+          <ul class="mini-rules">
+            <li><span>SSS (Circ. 2024-006):</span> <strong>15%</strong> (5% EE / 10% ER + EC), MSC &#x20B1;5,000–&#x20B1;35,000</li>
+            <li><span>PhilHealth (RA 11223):</span> <strong>5.0%</strong> (2.5% EE / 2.5% ER), Floor &#x20B1;10k · Cap &#x20B1;100k</li>
+            <li><span>Pag-IBIG (HDMF):</span> <strong>2%</strong> EE / 2% ER capped at &#x20B1;10,000 MFS (&#x20B1;200/mo max)</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="panelResult" class="panel right-col" aria-labelledby="tabPayslip">
+        <article class="card hero-card" aria-live="polite">
+          <div class="hero-top">
+            <span class="hero-label" data-text="heroNetLabel">Estimated Monthly Net Take-Home</span>
+            <span id="heroBracketPill" class="status-pill num" dir="ltr">20% TRAIN Bracket</span>
+          </div>
+          <div class="hero-value-row">
+            <output id="heroNetOutput" class="num" dir="ltr">&#x20B1;0.00</output>
+          </div>
+          <div class="hero-kpis">
+            <div class="kpi-box">
+              <span data-text="heroCutoffLabel">Semi-Monthly (15th &amp; 30th)</span>
+              <strong id="kpiCutoff" class="num" dir="ltr">&#x20B1;0.00</strong>
+            </div>
+            <div class="kpi-box">
+              <span data-text="heroKeepRate">Take-Home Ratio</span>
+              <strong id="kpiKeepRate" class="num" dir="ltr">0.0%</strong>
+            </div>
+          </div>
+        </article>
+
+        <article class="card payslip-card">
+          <div class="payslip-head">
+            <div>
+              <h2 class="card-title" data-text="payslipTitle">Payroll Breakdown</h2>
+              <small class="print-only-sub">Philippines TRAIN Law (RA 10963) · 2025–2026 Statutory Schedule</small>
+            </div>
+            <div class="action-row">
+              <button id="copyBtn" type="button" class="btn-secondary">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                <span data-text="copySummary">Copy Summary</span>
+              </button>
+              <button id="csvBtn" type="button" class="btn-secondary">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                <span data-text="exportCsv">Export CSV</span>
+              </button>
+              <button id="printBtn" type="button" class="btn-primary">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>
+                <span data-text="printSlip">Print A4 Slip</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+          <table class="slip-table">
+            <thead>
+              <tr>
+                <th data-text="colItem">Component</th>
+                <th class="num" data-text="colMonthly">Monthly</th>
+                <th class="num" data-text="colCutoff">Semi-Mo</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-text="rowGrossBasic">Basic Salary</td>
+                <td id="mBasic" class="num" dir="ltr">&#x20B1;0.00</td>
+                <td id="sBasic" class="num" dir="ltr">&#x20B1;0.00</td>
+              </tr>
+              <tr id="rowTaxableAllowTr" hidden>
+                <td data-text="rowTaxableAllow">Taxable Allowance / OT</td>
+                <td id="mTaxAllow" class="num" dir="ltr">&#x20B1;0.00</td>
+                <td id="sTaxAllow" class="num" dir="ltr">&#x20B1;0.00</td>
+              </tr>
+              <tr id="rowDeMinimisTr" hidden>
+                <td data-text="rowDeMinimis">De Minimis (Non-Taxable)</td>
+                <td id="mDeMinimis" class="num" dir="ltr">&#x20B1;0.00</td>
+                <td id="sDeMinimis" class="num" dir="ltr">&#x20B1;0.00</td>
+              </tr>
+              <tr class="row-subtotal">
+                <td data-text="rowGrossTotal">Total Gross Pay</td>
+                <td id="mGross" class="num" dir="ltr">&#x20B1;0.00</td>
+                <td id="sGross" class="num" dir="ltr">&#x20B1;0.00</td>
+              </tr>
+              <tr>
+                <td>
+                  <span id="labelSssEe">SSS Employee (5%)</span>
+                  <small id="subSssDetail" class="row-note num" dir="ltr"></small>
+                </td>
+                <td id="mSssEe" class="num ded" dir="ltr">&#x20B1;0.00</td>
+                <td id="sSssEe" class="num ded" dir="ltr">&#x20B1;0.00</td>
+              </tr>
+              <tr>
+                <td data-text="rowPhEe">PhilHealth Employee (2.5%)</td>
+                <td id="mPhEe" class="num ded" dir="ltr">&#x20B1;0.00</td>
+                <td id="sPhEe" class="num ded" dir="ltr">&#x20B1;0.00</td>
+              </tr>
+              <tr>
+                <td id="labelPagEe">Pag-IBIG Employee (2% · max 200)</td>
+                <td id="mPagEe" class="num ded" dir="ltr">&#x20B1;0.00</td>
+                <td id="sPagEe" class="num ded" dir="ltr">&#x20B1;0.00</td>
+              </tr>
+              <tr class="row-subtotal">
+                <td data-text="rowStatTotal">Total Statutory Deductions</td>
+                <td id="mStatEe" class="num ded" dir="ltr">&#x20B1;0.00</td>
+                <td id="sStatEe" class="num ded" dir="ltr">&#x20B1;0.00</td>
+              </tr>
+              <tr>
+                <td data-text="rowTaxableIncome">Taxable Compensation</td>
+                <td id="mTaxable" class="num" dir="ltr">&#x20B1;0.00</td>
+                <td id="sTaxable" class="num" dir="ltr">&#x20B1;0.00</td>
+              </tr>
+              <tr>
+                <td>
+                  <span data-text="rowTrainTax">BIR Withholding Tax (TRAIN)</span>
+                  <small id="subTaxDetail" class="row-note num" dir="ltr"></small>
+                </td>
+                <td id="mTax" class="num ded" dir="ltr">&#x20B1;0.00</td>
+                <td id="sTax" class="num ded" dir="ltr">&#x20B1;0.00</td>
+              </tr>
+              <tr class="row-net">
+                <td data-text="rowNetPay">Net Take-Home Pay</td>
+                <td id="mNet" class="num" dir="ltr">&#x20B1;0.00</td>
+                <td id="sNet" class="num" dir="ltr">&#x20B1;0.00</td>
+              </tr>
+            </tbody>
+          </table>
+          </div>
+
+          <div class="meta-footnotes num">
+            <p id="ctcFoot" class="foot-item"></p>
+            <p id="annualFoot" class="foot-item"></p>
+          </div>
+        </article>
+
+        <p class="disclaimer" data-text="disclaimerText"></p>
+      </section>
+
+      <section id="panelSchedules" class="panel mobile-only-panel" aria-labelledby="tabSchedules">
+        <div class="card">
+          <h2 class="card-title" data-text="schedTitle">2025–2026 PH Statutory Reference</h2>
+          <h3 class="subhead" data-text="schedTrainTitle">BIR TRAIN Law Monthly Withholding Tax</h3>
+          <table class="ref-table num">
+            <thead>
+              <tr><th>Taxable / mo</th><th>Base + Marginal Rate</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>&#x20B1;20,833 &amp; below</td><td>0% (Tax-Exempt)</td></tr>
+              <tr><td>&#x20B1;20,833 – &#x20B1;33,332</td><td>15% over &#x20B1;20,833</td></tr>
+              <tr><td>&#x20B1;33,333 – &#x20B1;66,666</td><td>&#x20B1;1,875 + 20% over &#x20B1;33,333</td></tr>
+              <tr><td>&#x20B1;66,667 – &#x20B1;166,666</td><td>&#x20B1;8,541.80 + 25% over &#x20B1;66,667</td></tr>
+              <tr><td>&#x20B1;166,667 – &#x20B1;666,666</td><td>&#x20B1;33,541.80 + 30% over &#x20B1;166,667</td></tr>
+              <tr><td>&#x20B1;666,667 &amp; above</td><td>&#x20B1;183,541.80 + 35% over &#x20B1;666,667</td></tr>
+            </tbody>
+          </table>
+
+          <h3 class="subhead" data-text="schedContribTitle">Mandatory Contributions (2025–2026)</h3>
+          <ul class="mini-rules">
+            <li><span>SSS (Circ. 2024-006):</span> <strong>15%</strong> total (5% EE / 10% ER + EC &#x20B1;10/&#x20B1;30); MSC &#x20B1;5,000–&#x20B1;35,000 (MPF above &#x20B1;20,000).</li>
+            <li><span>PhilHealth (RA 11223):</span> <strong>5.0%</strong> total (2.5% EE / 2.5% ER); Floor &#x20B1;10,000 (&#x20B1;250 EE) · Ceiling &#x20B1;100,000 (&#x20B1;2,500 EE).</li>
+            <li><span>Pag-IBIG (HDMF):</span> <strong>2%</strong> EE (1% if &lt;= &#x20B1;1,500) / 2% ER capped at &#x20B1;10,000 MFS (<strong>&#x20B1;200/mo</strong> max).</li>
+            <li><span>13th-Month &amp; Bonuses:</span> Exempt up to <strong>&#x20B1;90,000/yr</strong> under RA 10963.</li>
+          </ul>
+        </div>
+        <p class="disclaimer" data-text="disclaimerText"></p>
+      </section>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; Schedules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
-    <div class="lang-row">
+
+    <div class="lang-row" hidden>
       <label for="language" data-text="language">Language</label>
       <select id="language" aria-label="Language"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <button id="share" type="button" data-text="share">Share tool</button>
+
+    <div class="guide-body">
+      <p data-text="guideIntro"></p>
+      <p data-text="guidePrivacy"></p>
+      <p class="disclaimer" data-text="disclaimerText"></p>
+      <p class="law-meta-text" id="dialogLawMeta"></p>
+    </div>
+
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -68,15 +362,20 @@
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ph-train-net&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ph-train-net&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Problem / suggestion / wish</a>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
+  </div>
 </body>
 </html>

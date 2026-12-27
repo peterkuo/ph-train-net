@@ -22,4 +22,7 @@
 
 ## 本專案特有需求
 
-由接手 AI 依需求填入。
+- **分類**：**(A) 類硬法規／硬格式地區限定 App**，適用地區 ISO 3166-1 alpha-2 `data-region="PH"`（Philippines）。
+- **語言**：Beta 期（`v001 · Beta`）採單語 `[en]`（依 `R127` 隱藏 `#language` 選單於 `<header>` 與「？」內）；正式版摘除 `Beta` 轉正時須補齊全 18 語系 UI。`tools/directory-names.json` 已填齊全部 18 語系簡短公開名稱並標註適用地區。
+- **法規與精算規則**：`calc.js` 導出標準 `LAW_META`（`region: 'PH'`、`taxYear: '2025-2026'`、`reviewDue: '2027-01-01'`）；跨 `reviewDue` 顯示低調黃色警示條並維持開放試算；金額全採整數 centavos（1 PHP = 100 centavos）確保零尾差守恆。
+- **雙導流**：`#moreApps` 僅置於「？」彈窗底部（`R110`）；純個人薪資試算工具之 `#share` 置於「？」彈窗頂端（`R053`）。
