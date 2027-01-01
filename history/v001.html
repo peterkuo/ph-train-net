@@ -1,0 +1,2041 @@
+<!doctype html>
+<html lang="en" data-region="PH">
+<head>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Philippines TRAIN Law (RA 10963) net salary calculator with 2025 SSS 15% table, PhilHealth 5%, and Pag-IBIG PHP 200 payroll breakdown. Offline &amp; private.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PH TRAIN Net Salary Calc">
+  <meta property="og:description" content="Philippines TRAIN Law progressive income tax + 2025 SSS 15%, PhilHealth 5%, and Pag-IBIG PHP 200 net salary breakdown.">
+  <title>PH TRAIN Net Salary Calc</title>
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #eeece3;
+  --ink: #1f2b23;
+  --ink-muted: #556358;
+  --accent: #275342;
+  --accent-soft: #e6efe9;
+  --accent-ink: #ffffff;
+  --warn-bg: #fcf3dc;
+  --warn-ink: #7d4e0d;
+  --warn-border: #e5c678;
+  --danger: #912a2a;
+  --danger-bg: #faeaea;
+  --line: #dcd9cd;
+  --radius: 14px;
+  --tap-min: 44px;
+  --top-gap: 20px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(16px, 2.4svh, 28px); }
+}
+@media (max-width: 600px) {
+  :root { --top-gap: 10px; }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 14px; }
+}
+
+* { box-sizing: border-box; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media screen {
+  [hidden] { display: none !important; }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(18px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+
+main {
+  width: min(100%, 70rem);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.region-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-muted);
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+}
+
+.meta-ver {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+}
+.meta-ver small { font-size: inherit; }
+.byline { opacity: 0.85; }
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: var(--surface-alt);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: filter 0.12s ease, background-color 0.12s ease;
+}
+
+button:active { filter: brightness(0.93); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+#help {
+  padding: 0 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.review-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  border: 1px solid var(--warn-border);
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.ico {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  background: var(--surface-alt);
+  padding: 4px;
+  border-radius: 13px;
+}
+
+.tabs button {
+  background: transparent;
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 9px;
+}
+
+.tabs button[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 3px #00000014;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+.live-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  width: 100%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  text-align: left;
+}
+.live-strip-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.84rem;
+}
+.live-strip-top strong { font-size: 1.25rem; font-weight: 700; }
+.live-strip-sub { font-size: 0.78rem; opacity: 0.88; }
+
+@media screen and (min-width: 860px) {
+  .tabs, .live-strip, .mobile-only-panel { display: none; }
+  .workspace {
+    grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.18fr);
+    gap: 16px;
+  }
+  .right-col {
+    position: sticky;
+    top: 8px;
+    max-height: calc(100dvh - 20px);
+    overflow-y: auto;
+  }
+}
+
+@media screen and (max-width: 859px) {
+  .panel:not(.is-active) { display: none; }
+  .sched-inline-card { display: none; }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  min-width: 0;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.quick-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.quick-actions button { white-space: nowrap; }
+
+.btn-ghost, .btn-ghost-danger {
+  background: transparent;
+  border: 1px solid var(--line);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 6px 10px;
+  min-height: 44px;
+}
+.btn-ghost-danger { color: var(--danger); }
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.btn-secondary {
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-weight: 600;
+  border: 1px solid var(--line);
+}
+
+.field-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.field-group:last-child { margin-bottom: 0; }
+
+.field-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.seg-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 8px 6px;
+  background: var(--surface-alt);
+  border: 1px solid transparent;
+}
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.money-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  border: 1.5px solid var(--line);
+  border-radius: 11px;
+  background: #ffffff;
+  padding: 0 10px;
+  min-height: 46px;
+}
+.money-input-wrap:focus-within {
+  border-color: var(--accent);
+}
+.currency-prefix {
+  font-weight: 700;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+.money-input-wrap input {
+  flex: 1 1 0%;
+  width: 0;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 8px 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.preset-btn {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 6px 4px;
+  min-height: 44px;
+  font-variant-numeric: tabular-nums;
+}
+.preset-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.exceptions-box {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 10px;
+}
+.exceptions-box summary {
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--accent);
+  padding-block: 6px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.exceptions-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.hint-text {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+.check-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.bracket-strip {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.bracket-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bracket-badge {
+  font-size: 0.84rem;
+  color: var(--accent);
+}
+.tier-bar {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+.tier-seg {
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 2px;
+  border-radius: 7px;
+  background: var(--surface-alt);
+  color: var(--ink-muted);
+}
+.tier-seg.is-active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.sched-inline-card { padding: 12px 14px; }
+.sched-inline-head { font-size: 0.86rem; margin-bottom: 6px; }
+.mini-rules {
+  margin: 0;
+  padding-left: 16px;
+  display: grid;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+.mini-rules li span { color: var(--ink); font-weight: 600; }
+
+.hero-card {
+  background: linear-gradient(180deg, #fffef9 0%, #f7f9f6 100%);
+  border-color: #cbd8cf;
+  padding: 11px 14px;
+}
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hero-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.status-pill {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.hero-value-row {
+  margin: 4px 0 8px;
+}
+#heroNetOutput {
+  display: block;
+  font-size: clamp(1.75rem, 4vw, 2.35rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--accent);
+  letter-spacing: -0.02em;
+}
+.hero-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.kpi-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 10px;
+  display: grid;
+  gap: 2px;
+}
+.kpi-box span { font-size: 0.74rem; color: var(--ink-muted); }
+.kpi-box strong { font-size: 0.96rem; font-weight: 700; }
+
+.payslip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.print-only-sub { display: none; }
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.action-row button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  padding: 7px 11px;
+  min-height: 44px;
+}
+
+.table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.slip-table, .ref-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+.slip-table th, .slip-table td,
+.ref-table th, .ref-table td {
+  padding: 4.5px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+@media screen and (max-width: 520px) {
+  .payslip-card { padding: 12px 11px; }
+  .action-row button { flex: 1 1 auto; padding: 7px 8px; }
+  .slip-table { font-size: 0.77rem; }
+  .slip-table th, .slip-table td { padding: 5px 3px; }
+  .slip-table th:first-child, .slip-table td:first-child { overflow-wrap: anywhere; }
+  .slip-table .num { font-size: 0.75rem; }
+}
+.slip-table th {
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink-muted);
+  border-bottom: 1.5px solid var(--ink);
+}
+.slip-table .num, .ref-table .num {
+  text-align: right;
+  white-space: nowrap;
+}
+.num { font-variant-numeric: tabular-nums; }
+.ded { color: var(--danger); }
+.row-note {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+.row-subtotal td {
+  font-weight: 700;
+  background: #f8f7f1;
+}
+.row-net td {
+  font-weight: 800;
+  font-size: 0.96rem;
+  color: var(--accent);
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 0;
+  padding-top: 9px;
+}
+
+.meta-footnotes {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  display: grid;
+  gap: 4px;
+}
+.foot-item {
+  margin: 0;
+  font-size: 0.77rem;
+  color: var(--ink-muted);
+}
+
+.subhead {
+  margin: 12px 0 6px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.77rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+/* Help Dialog */
+dialog {
+  color: inherit;
+  width: min(94vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #1f2b234d; }
+.dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+dialog h2 { margin: 0; font-size: 1.1rem; }
+dialog h3 { margin: 0.9rem 0 0.25rem; font-size: 0.95rem; }
+dialog p { margin: 0.35rem 0; font-size: 0.9rem; }
+#share { display: block; width: 100%; margin-top: 0.75rem; background: var(--surface-alt); }
+.guide-body { display: grid; gap: 6px; margin-block: 10px; }
+.law-meta-text { font-size: 0.78rem; color: var(--ink-muted); }
+
+#offline {
+  display: block;
+  margin-top: 1rem;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+#update[hidden] { display: none; }
+#update { width: 100%; margin-top: 8px; padding: 8px 12px; background: var(--surface-alt); }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.9rem; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--ink-muted); }
+#pastVersions a, #allVersions {
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface-alt); text-decoration: none; color: inherit;
+  padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#allVersions { width: 100%; margin-top: 4px; }
+#versions [hidden] { display: none; }
+
+footer { border-top: 1px solid var(--line); margin-top: 1.2rem; padding-top: 1rem; font-size: 0.88rem; }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; color: var(--accent); }
+
+/* Top-Layer Toast + Undo (R098) */
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9rem;
+  max-width: min(92vw, 26rem);
+  box-shadow: 0 6px 20px #00000033;
+  display: none;
+  align-items: center;
+  gap: 10px;
+}
+#toast:popover-open, #toast.show { display: flex; }
+.toast-undo {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@page { size: A4; margin: 14mm 16mm; }
+@media print {
+  body { padding: 0; background: #ffffff; display: block; }
+  .app-header, .tabs, #panelCalc, #panelSchedules, .action-row, dialog, #toast, .review-banner { display: none !important; }
+  .workspace { display: block; }
+  .right-col { display: block !important; position: static; max-height: none; overflow: visible; }
+  .card { border: 1px solid #cccccc; box-shadow: none; break-inside: avoid; }
+  .print-only-sub { display: block; font-size: 0.82rem; color: #555555; margin-top: 2px; }
+}
+</style>
+</head>
+<body>
+  <main data-region="PH">
+    <header class="app-header">
+      <div class="brand">
+        <div class="title-row">
+          <strong data-text="appTitle">PH TRAIN Net Salary</strong>
+          <span class="region-pill" data-text="regionBadge" dir="ltr">PH</span>
+        </div>
+        <span class="meta-ver" dir="ltr">
+          <small id="version">v001</small>
+          <small>· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; Schedules" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div id="lawReviewBanner" class="review-banner" role="status" hidden>
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg>
+      <span id="lawReviewText"></span>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button id="tabCalc" type="button" role="tab" aria-selected="true" aria-controls="panelCalc" data-text="tabCalc">Calculate</button>
+      <button id="tabPayslip" type="button" role="tab" aria-selected="false" aria-controls="panelResult" data-text="tabPayslip">Payslip</button>
+      <button id="tabSchedules" type="button" role="tab" aria-selected="false" aria-controls="panelSchedules" data-text="tabSchedules">2025–26 Rates</button>
+    </nav>
+
+    <div class="workspace">
+      <section id="panelCalc" class="panel is-active" aria-labelledby="tabCalc">
+        <button id="mobileLiveStrip" type="button" class="live-strip">
+          <span class="live-strip-top">
+            <span data-text="liveStripLabel">Est. Net Take-Home / mo</span>
+            <strong id="mobileStripNet" class="num" dir="ltr">&#x20B1;0.00</strong>
+          </span>
+          <span id="mobileStripSub" class="live-strip-sub num" dir="ltr">Cutoff &#x20B1;0.00 · View Payslip →</span>
+        </button>
+
+        <div class="card input-card">
+          <div class="card-head">
+            <h1 class="card-title" data-text="inputCardTitle">Salary Input</h1>
+            <div class="quick-actions">
+              <button id="sampleBtn" type="button" class="btn-ghost" data-text="loadSample">Sample</button>
+              <button id="clearBtn" type="button" class="btn-ghost-danger" data-text="clear">Clear</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label" data-text="payBasisLabel">Entered salary basis</span>
+            <div class="seg-row" role="group" aria-label="Entered salary basis">
+              <button id="basisMonthly" type="button" class="seg-btn" data-basis="monthly" aria-pressed="true" data-text="basisMonthly">Monthly</button>
+              <button id="basisSemi" type="button" class="seg-btn" data-basis="semi-monthly" aria-pressed="false" data-text="basisSemi">Semi-Monthly</button>
+              <button id="basisAnnual" type="button" class="seg-btn" data-basis="annual" aria-pressed="false" data-text="basisAnnual">Annual ÷ 12</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="basicSalary" class="field-label" data-text="basicSalaryLabel">Basic Salary (PHP)</label>
+            <div class="money-input-wrap">
+              <span class="currency-prefix" aria-hidden="true">&#x20B1;</span>
+              <input id="basicSalary" type="text" inputmode="decimal" size="1" autocomplete="off" placeholder="45,000.00" dir="ltr" value="45000">
+            </div>
+            <div class="preset-row" role="group" aria-label="Quick salary presets">
+              <button type="button" class="preset-btn" data-preset="18000" dir="ltr">&#x20B1;18k</button>
+              <button type="button" class="preset-btn" data-preset="25000" dir="ltr">&#x20B1;25k</button>
+              <button type="button" class="preset-btn" data-preset="45000" dir="ltr">&#x20B1;45k</button>
+              <button type="button" class="preset-btn" data-preset="80000" dir="ltr">&#x20B1;80k</button>
+              <button type="button" class="preset-btn" data-preset="150000" dir="ltr">&#x20B1;150k</button>
+            </div>
+          </div>
+
+          <details id="exceptionsDetails" class="exceptions-box">
+            <summary data-text="exceptionsSummary">Allowances, 13th-Month &amp; Exceptions</summary>
+            <div class="exceptions-grid">
+              <label class="field-group">
+                <span class="field-label" data-text="taxableAllowLabel">Taxable Allowance / OT (PHP/mo)</span>
+                <div class="money-input-wrap">
+                  <span class="currency-prefix" aria-hidden="true">&#x20B1;</span>
+                  <input id="taxableAllow" type="text" inputmode="decimal" size="1" autocomplete="off" placeholder="0.00" dir="ltr" value="0">
+                </div>
+              </label>
+
+              <label class="field-group">
+                <span class="field-label" data-text="deMinimisLabel">Non-Taxable De Minimis (PHP/mo)</span>
+                <div class="money-input-wrap">
+                  <span class="currency-prefix" aria-hidden="true">&#x20B1;</span>
+                  <input id="deMinimis" type="text" inputmode="decimal" size="1" autocomplete="off" placeholder="2,000.00" dir="ltr" value="2000">
+                </div>
+                <small class="hint-text" data-text="deMinimisHint">BIR-exempt allowances (e.g. rice subsidy &lt;= PHP 2,000/mo, uniform, medical).</small>
+              </label>
+
+              <label class="check-row">
+                <input id="mweToggle" type="checkbox">
+                <span data-text="mweLabel">Minimum Wage Earner (MWE — 0% TRAIN tax exempt)</span>
+              </label>
+
+              <label class="check-row">
+                <input id="auto13thToggle" type="checkbox" checked>
+                <span data-text="auto13thLabel">Include standard 1x monthly 13th-month pay (exempt up to PHP 90,000/yr)</span>
+              </label>
+
+              <label id="custom13thWrap" class="field-group" hidden>
+                <span class="field-label" data-text="custom13thLabel">Annual 13th-Month &amp; Bonuses (PHP/yr)</span>
+                <div class="money-input-wrap">
+                  <span class="currency-prefix" aria-hidden="true">&#x20B1;</span>
+                  <input id="custom13th" type="text" inputmode="decimal" size="1" autocomplete="off" placeholder="0.00" dir="ltr" value="0">
+                </div>
+              </label>
+            </div>
+          </details>
+
+          <div class="bracket-strip">
+            <div class="bracket-head">
+              <span class="field-label" data-text="bracketTitle">TRAIN Law Marginal Bracket</span>
+              <strong id="bracketBadge" class="bracket-badge num" dir="ltr">20%</strong>
+            </div>
+            <div class="tier-bar" aria-hidden="true">
+              <span class="tier-seg" data-tier="b0">0%</span>
+              <span class="tier-seg" data-tier="b15">15%</span>
+              <span class="tier-seg" data-tier="b20">20%</span>
+              <span class="tier-seg" data-tier="b25">25%</span>
+              <span class="tier-seg" data-tier="b30">30%</span>
+              <span class="tier-seg" data-tier="b35">35%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card sched-inline-card">
+          <div class="sched-inline-head">
+            <strong data-text="schedContribTitle">Mandatory Contributions (2025–2026)</strong>
+          </div>
+          <ul class="mini-rules">
+            <li><span>SSS (Circ. 2024-006):</span> <strong>15%</strong> (5% EE / 10% ER + EC), MSC &#x20B1;5,000–&#x20B1;35,000</li>
+            <li><span>PhilHealth (RA 11223):</span> <strong>5.0%</strong> (2.5% EE / 2.5% ER), Floor &#x20B1;10k · Cap &#x20B1;100k</li>
+            <li><span>Pag-IBIG (HDMF):</span> <strong>2%</strong> EE / 2% ER capped at &#x20B1;10,000 MFS (&#x20B1;200/mo max)</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="panelResult" class="panel right-col" aria-labelledby="tabPayslip">
+        <article class="card hero-card" aria-live="polite">
+          <div class="hero-top">
+            <span class="hero-label" data-text="heroNetLabel">Estimated Monthly Net Take-Home</span>
+            <span id="heroBracketPill" class="status-pill num" dir="ltr">20% TRAIN Bracket</span>
+          </div>
+          <div class="hero-value-row">
+            <output id="heroNetOutput" class="num" dir="ltr">&#x20B1;0.00</output>
+          </div>
+          <div class="hero-kpis">
+            <div class="kpi-box">
+              <span data-text="heroCutoffLabel">Semi-Monthly (15th &amp; 30th)</span>
+              <strong id="kpiCutoff" class="num" dir="ltr">&#x20B1;0.00</strong>
+            </div>
+            <div class="kpi-box">
+              <span data-text="heroKeepRate">Take-Home Ratio</span>
+              <strong id="kpiKeepRate" class="num" dir="ltr">0.0%</strong>
+            </div>
+          </div>
+        </article>
+
+        <article class="card payslip-card">
+          <div class="payslip-head">
+            <div>
+              <h2 class="card-title" data-text="payslipTitle">Payroll Breakdown</h2>
+              <small class="print-only-sub">Philippines TRAIN Law (RA 10963) · 2025–2026 Statutory Schedule</small>
+            </div>
+            <div class="action-row">
+              <button id="copyBtn" type="button" class="btn-secondary">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                <span data-text="copySummary">Copy Summary</span>
+              </button>
+              <button id="csvBtn" type="button" class="btn-secondary">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                <span data-text="exportCsv">Export CSV</span>
+              </button>
+              <button id="printBtn" type="button" class="btn-primary">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>
+                <span data-text="printSlip">Print A4 Slip</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+          <table class="slip-table">
+            <thead>
+              <tr>
+                <th data-text="colItem">Component</th>
+                <th class="num" data-text="colMonthly">Monthly</th>
+                <th class="num" data-text="colCutoff">Semi-Mo</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-text="rowGrossBasic">Basic Salary</td>
+                <td id="mBasic" class="num" dir="ltr">&#x20B1;0.00</td>
+                <td id="sBasic" class="num" dir="ltr">&#x20B1;0.00</td>
+              </tr>
+              <tr id="rowTaxableAllowTr" hidden>
+                <td data-text="rowTaxableAllow">Taxable Allowance / OT</td>
+                <td id="mTaxAllow" class="num" dir="ltr">&#x20B1;0.00</td>
+                <td id="sTaxAllow" class="num" dir="ltr">&#x20B1;0.00</td>
+              </tr>
+              <tr id="rowDeMinimisTr" hidden>
+                <td data-text="rowDeMinimis">De Minimis (Non-Taxable)</td>
+                <td id="mDeMinimis" class="num" dir="ltr">&#x20B1;0.00</td>
+                <td id="sDeMinimis" class="num" dir="ltr">&#x20B1;0.00</td>
+              </tr>
+              <tr class="row-subtotal">
+                <td data-text="rowGrossTotal">Total Gross Pay</td>
+                <td id="mGross" class="num" dir="ltr">&#x20B1;0.00</td>
+                <td id="sGross" class="num" dir="ltr">&#x20B1;0.00</td>
+              </tr>
+              <tr>
+                <td>
+                  <span id="labelSssEe">SSS Employee (5%)</span>
+                  <small id="subSssDetail" class="row-note num" dir="ltr"></small>
+                </td>
+                <td id="mSssEe" class="num ded" dir="ltr">&#x20B1;0.00</td>
+                <td id="sSssEe" class="num ded" dir="ltr">&#x20B1;0.00</td>
+              </tr>
+              <tr>
+                <td data-text="rowPhEe">PhilHealth Employee (2.5%)</td>
+                <td id="mPhEe" class="num ded" dir="ltr">&#x20B1;0.00</td>
+                <td id="sPhEe" class="num ded" dir="ltr">&#x20B1;0.00</td>
+              </tr>
+              <tr>
+                <td id="labelPagEe">Pag-IBIG Employee (2% · max 200)</td>
+                <td id="mPagEe" class="num ded" dir="ltr">&#x20B1;0.00</td>
+                <td id="sPagEe" class="num ded" dir="ltr">&#x20B1;0.00</td>
+              </tr>
+              <tr class="row-subtotal">
+                <td data-text="rowStatTotal">Total Statutory Deductions</td>
+                <td id="mStatEe" class="num ded" dir="ltr">&#x20B1;0.00</td>
+                <td id="sStatEe" class="num ded" dir="ltr">&#x20B1;0.00</td>
+              </tr>
+              <tr>
+                <td data-text="rowTaxableIncome">Taxable Compensation</td>
+                <td id="mTaxable" class="num" dir="ltr">&#x20B1;0.00</td>
+                <td id="sTaxable" class="num" dir="ltr">&#x20B1;0.00</td>
+              </tr>
+              <tr>
+                <td>
+                  <span data-text="rowTrainTax">BIR Withholding Tax (TRAIN)</span>
+                  <small id="subTaxDetail" class="row-note num" dir="ltr"></small>
+                </td>
+                <td id="mTax" class="num ded" dir="ltr">&#x20B1;0.00</td>
+                <td id="sTax" class="num ded" dir="ltr">&#x20B1;0.00</td>
+              </tr>
+              <tr class="row-net">
+                <td data-text="rowNetPay">Net Take-Home Pay</td>
+                <td id="mNet" class="num" dir="ltr">&#x20B1;0.00</td>
+                <td id="sNet" class="num" dir="ltr">&#x20B1;0.00</td>
+              </tr>
+            </tbody>
+          </table>
+          </div>
+
+          <div class="meta-footnotes num">
+            <p id="ctcFoot" class="foot-item"></p>
+            <p id="annualFoot" class="foot-item"></p>
+          </div>
+        </article>
+
+        <p class="disclaimer" data-text="disclaimerText"></p>
+      </section>
+
+      <section id="panelSchedules" class="panel mobile-only-panel" aria-labelledby="tabSchedules">
+        <div class="card">
+          <h2 class="card-title" data-text="schedTitle">2025–2026 PH Statutory Reference</h2>
+          <h3 class="subhead" data-text="schedTrainTitle">BIR TRAIN Law Monthly Withholding Tax</h3>
+          <table class="ref-table num">
+            <thead>
+              <tr><th>Taxable / mo</th><th>Base + Marginal Rate</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>&#x20B1;20,833 &amp; below</td><td>0% (Tax-Exempt)</td></tr>
+              <tr><td>&#x20B1;20,833 – &#x20B1;33,332</td><td>15% over &#x20B1;20,833</td></tr>
+              <tr><td>&#x20B1;33,333 – &#x20B1;66,666</td><td>&#x20B1;1,875 + 20% over &#x20B1;33,333</td></tr>
+              <tr><td>&#x20B1;66,667 – &#x20B1;166,666</td><td>&#x20B1;8,541.80 + 25% over &#x20B1;66,667</td></tr>
+              <tr><td>&#x20B1;166,667 – &#x20B1;666,666</td><td>&#x20B1;33,541.80 + 30% over &#x20B1;166,667</td></tr>
+              <tr><td>&#x20B1;666,667 &amp; above</td><td>&#x20B1;183,541.80 + 35% over &#x20B1;666,667</td></tr>
+            </tbody>
+          </table>
+
+          <h3 class="subhead" data-text="schedContribTitle">Mandatory Contributions (2025–2026)</h3>
+          <ul class="mini-rules">
+            <li><span>SSS (Circ. 2024-006):</span> <strong>15%</strong> total (5% EE / 10% ER + EC &#x20B1;10/&#x20B1;30); MSC &#x20B1;5,000–&#x20B1;35,000 (MPF above &#x20B1;20,000).</li>
+            <li><span>PhilHealth (RA 11223):</span> <strong>5.0%</strong> total (2.5% EE / 2.5% ER); Floor &#x20B1;10,000 (&#x20B1;250 EE) · Ceiling &#x20B1;100,000 (&#x20B1;2,500 EE).</li>
+            <li><span>Pag-IBIG (HDMF):</span> <strong>2%</strong> EE (1% if &lt;= &#x20B1;1,500) / 2% ER capped at &#x20B1;10,000 MFS (<strong>&#x20B1;200/mo</strong> max).</li>
+            <li><span>13th-Month &amp; Bonuses:</span> Exempt up to <strong>&#x20B1;90,000/yr</strong> under RA 10963.</li>
+          </ul>
+        </div>
+        <p class="disclaimer" data-text="disclaimerText"></p>
+      </section>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; Schedules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="lang-row" hidden>
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
+
+    <button id="share" type="button" data-text="share">Share tool</button>
+
+    <div class="guide-body">
+      <p data-text="guideIntro"></p>
+      <p data-text="guidePrivacy"></p>
+      <p class="disclaimer" data-text="disclaimerText"></p>
+      <p class="law-meta-text" id="dialogLawMeta"></p>
+    </div>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ph-train-net&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Problem / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A) Region-locked PH payroll tool (Beta v001): single-language [en] per R127.
+// All browser preference lookups safely fall back to 'en'.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "PH TRAIN Net Salary",
+    "regionBadge": "PH",
+    "help": "Help & Schedules",
+    "close": "Close",
+    "language": "Language",
+    "auto": "Automatic",
+    "share": "Share tool",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "undo": "Undo",
+    "clearedToast": "Cleared inputs.",
+    "sampleToast": "Loaded PHP 45,000 sample.",
+    "copiedToast": "Payslip summary copied.",
+    "csvToast": "Exported CSV payslip.",
+    "tabCalc": "Calculate",
+    "tabPayslip": "Payslip",
+    "tabSchedules": "2025–26 Rates",
+    "reviewWarning": "Schedule review due ({date}): Verify latest BIR, SSS, PhilHealth, and Pag-IBIG advisories. Calculator remains open for reference.",
+    "liveStripLabel": "Est. Net Take-Home / mo",
+    "liveStripSub": "Cutoff {cutoff} · View Payslip →",
+    "inputCardTitle": "Salary Input",
+    "payBasisLabel": "Entered salary basis",
+    "basisMonthly": "Monthly",
+    "basisSemi": "Semi-Monthly",
+    "basisAnnual": "Annual ÷ 12",
+    "basicSalaryLabel": "Basic Salary (PHP)",
+    "loadSample": "Sample",
+    "clear": "Clear",
+    "exceptionsSummary": "Allowances, 13th-Month & Exceptions",
+    "taxableAllowLabel": "Taxable Allowance / OT (PHP/mo)",
+    "deMinimisLabel": "Non-Taxable De Minimis (PHP/mo)",
+    "deMinimisHint": "BIR-exempt allowances (e.g. rice subsidy <= PHP 2,000/mo, uniform, medical).",
+    "mweLabel": "Minimum Wage Earner (MWE — 0% TRAIN tax exempt)",
+    "auto13thLabel": "Include standard 1x monthly 13th-month pay (exempt up to PHP 90,000/yr)",
+    "custom13thLabel": "Annual 13th-Month & Bonuses (PHP/yr)",
+    "bracketTitle": "TRAIN Law Marginal Bracket",
+    "heroNetLabel": "Estimated Monthly Net Take-Home",
+    "heroCutoffLabel": "Semi-Monthly (15th & 30th)",
+    "heroKeepRate": "Take-Home Ratio",
+    "heroBracket": "Tax Bracket",
+    "payslipTitle": "Payroll Breakdown",
+    "colItem": "Component",
+    "colMonthly": "Monthly",
+    "colCutoff": "Semi-Mo",
+    "rowGrossBasic": "Basic Salary",
+    "rowTaxableAllow": "Taxable Allowance / OT",
+    "rowDeMinimis": "De Minimis (Non-Taxable)",
+    "rowGrossTotal": "Total Gross Pay",
+    "rowSssEe": "SSS Employee (5% · MSC {msc})",
+    "rowSssBreakdown": "Reg SS {reg} + MPF {mpf}",
+    "rowPhEe": "PhilHealth Employee (2.5%)",
+    "rowPagEe": "Pag-IBIG Employee ({rate}% · max 200)",
+    "rowStatTotal": "Total Statutory Deductions",
+    "rowTaxableIncome": "Taxable Compensation",
+    "rowTrainTax": "BIR Withholding Tax (TRAIN)",
+    "rowNetPay": "Net Take-Home Pay",
+    "ctcSummary": "Employer Cost (CTC): {ctc}/mo (SSS ER+EC {sssEr}, PhilHealth {phEr}, Pag-IBIG {pagEr})",
+    "annualSummary": "Annualized (with 13th-Mo): Gross {gross} · Exempt Bonus {exempt} · Annual Tax {tax} · Net {net}",
+    "copySummary": "Copy Summary",
+    "exportCsv": "Export CSV",
+    "printSlip": "Print A4 Slip",
+    "disclaimerText": "For local estimation only — not official tax, payroll, or legal advice. Based on 2025–2026 Philippine statutory schedules: BIR TRAIN Law (RA 10963), SSS Circular 2024-006 (15% rate), PhilHealth (RA 11223, 5%), and Pag-IBIG Fund (PHP 200 cap).",
+    "schedTitle": "2025–2026 PH Statutory Reference",
+    "schedTrainTitle": "BIR TRAIN Law Monthly Withholding Tax",
+    "schedContribTitle": "Mandatory Contributions (2025–2026)",
+    "guideIntro": "Calculate Philippine net take-home pay offline using RA 10963 (TRAIN Law), 2025 SSS 15% table (MSC PHP 5,000–35,000), PhilHealth 5% (PHP 10,000–100,000 floor/ceiling), and Pag-IBIG PHP 200 cap. All inputs stay on your device.",
+    "guidePrivacy": "Zero uploads, zero tracking of salary inputs, and zero runtime external dependencies.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Philippines TRAIN Law (RA 10963) + SSS (2025 Circular 2024-006, 15%) +
+// PhilHealth (RA 11223, 5%) + Pag-IBIG (PHP 200 EE/ER cap) payroll engine.
+// All monetary amounts are handled in integer centavos (1 PHP = 100 centavos)
+// to guarantee zero floating-point rounding drift.
+
+const LAW_META = Object.freeze({
+  region: 'PH',
+  taxYear: '2025-2026',
+  effectiveFrom: '2025-01-01',
+  reviewDue: '2027-01-01',
+  authority: 'BIR (RA 10963 TRAIN), SSS (Circ. 2024-006), PhilHealth (RA 11223), Pag-IBIG Fund',
+  officialUrl: 'https://www.bir.gov.ph/WithholdingTax'
+});
+
+const MAX_MONTHLY_CENTS = 1_000_000_000; // PHP 10,000,000.00 / mo ceiling
+const SSS_MSC_MIN_CENTS = 500_000;       // PHP 5,000.00
+const SSS_MSC_MAX_CENTS = 3_500_000;     // PHP 35,000.00
+const SSS_REG_CAP_CENTS = 2_000_000;     // PHP 20,000.00 Regular SS cap; excess -> MPF/WISP
+const SSS_STEP_CENTS = 50_000;           // PHP 500.00 bracket step
+const SSS_HALF_STEP_CENTS = 25_000;      // PHP 250.00 bracket boundary offset
+const SSS_EC_HIGH_MSC_CENTS = 1_500_000; // PHP 15,000.00 threshold for EC PHP 30 vs PHP 10
+
+const PHILHEALTH_FLOOR_CENTS = 1_000_000;   // PHP 10,000.00
+const PHILHEALTH_CEILING_CENTS = 10_000_000; // PHP 100,000.00
+const PAGIBIG_MFS_CAP_CENTS = 1_000_000;     // PHP 10,000.00 Maximum Fund Salary
+const PAGIBIG_LOW_SALARY_CENTS = 150_000;    // PHP 1,500.00 (1% EE if <= 1,500, else 2%)
+const THIRTEENTH_EXEMPT_CAP_CENTS = 9_000_000; // PHP 90,000.00 annual tax-exempt cap
+
+const BIR_MONTHLY_BRACKETS = Object.freeze([
+  { id: 'b0', minCents: 0, maxCents: 2_083_300, baseTaxCents: 0, ratePct: 0, label: '0% (<= PHP 20,833/mo)' },
+  { id: 'b15', minCents: 2_083_300, maxCents: 3_333_300, baseTaxCents: 0, ratePct: 15, label: '15% (> PHP 20,833)' },
+  { id: 'b20', minCents: 3_333_300, maxCents: 6_666_700, baseTaxCents: 187_500, ratePct: 20, label: '20% (> PHP 33,333)' },
+  { id: 'b25', minCents: 6_666_700, maxCents: 16_666_700, baseTaxCents: 854_180, ratePct: 25, label: '25% (> PHP 66,667)' },
+  { id: 'b30', minCents: 16_666_700, maxCents: 66_666_700, baseTaxCents: 3_354_180, ratePct: 30, label: '30% (> PHP 166,667)' },
+  { id: 'b35', minCents: 66_666_700, maxCents: Infinity, baseTaxCents: 18_354_180, ratePct: 35, label: '35% (> PHP 666,667)' }
+]);
+
+const BIR_ANNUAL_BRACKETS = Object.freeze([
+  { minCents: 0, maxCents: 25_000_000, baseTaxCents: 0, ratePct: 0 },
+  { minCents: 25_000_000, maxCents: 40_000_000, baseTaxCents: 0, ratePct: 15 },
+  { minCents: 40_000_000, maxCents: 80_000_000, baseTaxCents: 2_250_000, ratePct: 20 },
+  { minCents: 80_000_000, maxCents: 200_000_000, baseTaxCents: 10_250_000, ratePct: 25 },
+  { minCents: 200_000_000, maxCents: 800_000_000, baseTaxCents: 40_250_000, ratePct: 30 },
+  { minCents: 800_000_000, maxCents: Infinity, baseTaxCents: 220_250_000, ratePct: 35 }
+]);
+
+function parseIsoUtcMs(isoDate) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || '').trim());
+  if (!m) return NaN;
+  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+}
+
+function isLawReviewDue(nowDate = new Date()) {
+  const dueMs = parseIsoUtcMs(LAW_META.reviewDue);
+  if (!Number.isFinite(dueMs)) return false;
+  const todayUtcMs = Date.UTC(nowDate.getUTCFullYear(), nowDate.getUTCMonth(), nowDate.getUTCDate());
+  return todayUtcMs > dueMs;
+}
+
+function clampCents(val, max = MAX_MONTHLY_CENTS) {
+  const n = Number(val);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.min(max, Math.round(n));
+}
+
+function parsePhpToCents(raw, maxPhp = MAX_MONTHLY_CENTS / 100) {
+  if (typeof raw === 'number') {
+    if (!Number.isFinite(raw) || raw <= 0) return 0;
+    return Math.min(Math.round(maxPhp * 100), Math.round(raw * 100));
+  }
+  const cleaned = String(raw ?? '').replace(/[₱,\s]/g, '').trim();
+  if (!cleaned) return 0;
+  const val = Number.parseFloat(cleaned);
+  if (!Number.isFinite(val) || val <= 0) return 0;
+  return Math.min(Math.round(maxPhp * 100), Math.round(val * 100));
+}
+
+function formatPhp(cents) {
+  const safe = Number.isFinite(cents) ? Math.round(cents) : 0;
+  const sign = safe < 0 ? '-' : '';
+  const abs = Math.abs(safe);
+  const pesos = Math.floor(abs / 100);
+  const centavos = String(abs % 100).padStart(2, '0');
+  const grouped = String(pesos).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${sign}\u20b1${grouped}.${centavos}`;
+}
+
+function calculateSss(monthlyBaseCents) {
+  const base = clampCents(monthlyBaseCents);
+  if (base <= 0) {
+    return { mscCents: 0, eeRegCents: 0, eeMpfCents: 0, eeCents: 0, erRegCents: 0, erMpfCents: 0, ecCents: 0, erCents: 0, totalCents: 0 };
+  }
+  const stepped = Math.floor((base + SSS_HALF_STEP_CENTS) / SSS_STEP_CENTS) * SSS_STEP_CENTS;
+  const mscCents = Math.min(SSS_MSC_MAX_CENTS, Math.max(SSS_MSC_MIN_CENTS, stepped));
+  const regMsc = Math.min(mscCents, SSS_REG_CAP_CENTS);
+  const mpfMsc = Math.max(0, mscCents - SSS_REG_CAP_CENTS);
+
+  const eeRegCents = Math.round(regMsc * 0.05);
+  const eeMpfCents = Math.round(mpfMsc * 0.05);
+  const eeCents = eeRegCents + eeMpfCents;
+
+  const erRegCents = Math.round(regMsc * 0.10);
+  const erMpfCents = Math.round(mpfMsc * 0.10);
+  const ecCents = mscCents >= SSS_EC_HIGH_MSC_CENTS ? 3_000 : 1_000;
+  const erCents = erRegCents + erMpfCents + ecCents;
+
+  return {
+    mscCents,
+    eeRegCents,
+    eeMpfCents,
+    eeCents,
+    erRegCents,
+    erMpfCents,
+    ecCents,
+    erCents,
+    totalCents: eeCents + erCents
+  };
+}
+
+function calculatePhilHealth(monthlyBaseCents) {
+  const base = clampCents(monthlyBaseCents);
+  if (base <= 0) {
+    return { salaryBaseCents: 0, totalCents: 0, eeCents: 0, erCents: 0 };
+  }
+  const salaryBaseCents = Math.min(PHILHEALTH_CEILING_CENTS, Math.max(PHILHEALTH_FLOOR_CENTS, base));
+  const totalCents = Math.round(salaryBaseCents * 0.05);
+  const eeCents = Math.floor(totalCents / 2);
+  const erCents = totalCents - eeCents;
+  return { salaryBaseCents, totalCents, eeCents, erCents };
+}
+
+function calculatePagIbig(monthlyBaseCents) {
+  const base = clampCents(monthlyBaseCents);
+  if (base <= 0) {
+    return { mfsBaseCents: 0, eeRatePct: 0, eeCents: 0, erCents: 0, totalCents: 0 };
+  }
+  const mfsBaseCents = Math.min(PAGIBIG_MFS_CAP_CENTS, base);
+  const eeRatePct = base <= PAGIBIG_LOW_SALARY_CENTS ? 1 : 2;
+  const eeCents = Math.round((mfsBaseCents * eeRatePct) / 100);
+  const erCents = Math.round((mfsBaseCents * 2) / 100);
+  return { mfsBaseCents, eeRatePct, eeCents, erCents, totalCents: eeCents + erCents };
+}
+
+function calculateMonthlyWithholdingTax(taxableMonthlyCents, isMwe = false) {
+  const taxable = clampCents(taxableMonthlyCents);
+  if (isMwe || taxable <= 2_083_300) {
+    return {
+      taxableCents: taxable,
+      taxCents: 0,
+      bracket: BIR_MONTHLY_BRACKETS[0],
+      isMwe: Boolean(isMwe)
+    };
+  }
+  let matched = BIR_MONTHLY_BRACKETS[0];
+  for (let i = 1; i < BIR_MONTHLY_BRACKETS.length; i++) {
+    const b = BIR_MONTHLY_BRACKETS[i];
+    if (taxable > b.minCents && taxable <= b.maxCents) {
+      matched = b;
+      break;
+    }
+    if (b.maxCents === Infinity && taxable > b.minCents) {
+      matched = b;
+    }
+  }
+  const excess = taxable - matched.minCents;
+  const taxCents = matched.baseTaxCents + Math.round((excess * matched.ratePct) / 100);
+  return {
+    taxableCents: taxable,
+    taxCents,
+    bracket: matched,
+    isMwe: false
+  };
+}
+
+function calculateAnnualIncomeTax(taxableAnnualCents, isMwe = false) {
+  const taxable = clampCents(taxableAnnualCents, MAX_MONTHLY_CENTS * 13);
+  if (isMwe || taxable <= 25_000_000) return 0;
+  for (let i = 1; i < BIR_ANNUAL_BRACKETS.length; i++) {
+    const b = BIR_ANNUAL_BRACKETS[i];
+    if (taxable <= b.maxCents || b.maxCents === Infinity) {
+      return b.baseTaxCents + Math.round(((taxable - b.minCents) * b.ratePct) / 100);
+    }
+  }
+  return 0;
+}
+
+function normalizeInput(input = {}) {
+  const payPeriod = ['monthly', 'semi-monthly', 'annual'].includes(input.payPeriod) ? input.payPeriod : 'monthly';
+  const basicInputCents = clampCents(input.basicInputCents, MAX_MONTHLY_CENTS * 12);
+  const taxableAllowCents = clampCents(input.taxableAllowCents);
+  const deMinimisCents = clampCents(input.deMinimisCents);
+  const isMwe = Boolean(input.isMwe);
+  const auto13th = input.auto13th !== undefined ? Boolean(input.auto13th) : true;
+  const bonusAnnualInputCents = clampCents(input.bonusAnnualInputCents, MAX_MONTHLY_CENTS * 12);
+  return { payPeriod, basicInputCents, taxableAllowCents, deMinimisCents, isMwe, auto13th, bonusAnnualInputCents };
+}
+
+function evaluatePayroll(input = {}) {
+  const cfg = normalizeInput(input);
+  let monthlyBasicCents = cfg.basicInputCents;
+  if (cfg.payPeriod === 'semi-monthly') {
+    monthlyBasicCents = cfg.basicInputCents * 2;
+  } else if (cfg.payPeriod === 'annual') {
+    monthlyBasicCents = Math.round(cfg.basicInputCents / 12);
+  }
+  monthlyBasicCents = clampCents(monthlyBasicCents);
+
+  const monthlyTaxableAllowCents = cfg.taxableAllowCents;
+  const monthlyDeMinimisCents = cfg.deMinimisCents;
+  const monthlyGrossTaxableCents = monthlyBasicCents + monthlyTaxableAllowCents;
+  const monthlyGrossCents = monthlyGrossTaxableCents + monthlyDeMinimisCents;
+
+  const contribBaseCents = monthlyBasicCents > 0 ? monthlyBasicCents : monthlyGrossTaxableCents;
+  const sss = calculateSss(contribBaseCents);
+  const philhealth = calculatePhilHealth(contribBaseCents);
+  const pagibig = calculatePagIbig(contribBaseCents);
+
+  const statutoryEeCents = sss.eeCents + philhealth.eeCents + pagibig.eeCents;
+  const statutoryErCents = sss.erCents + philhealth.erCents + pagibig.erCents;
+
+  const rawTaxableCents = Math.max(0, monthlyGrossTaxableCents - statutoryEeCents);
+  const withholding = calculateMonthlyWithholdingTax(rawTaxableCents, cfg.isMwe);
+
+  const monthlyDeductionsCents = statutoryEeCents + withholding.taxCents;
+  const monthlyNetCents = Math.max(0, monthlyGrossCents - monthlyDeductionsCents);
+  const effectiveDeductionPct = monthlyGrossCents > 0 ? (monthlyDeductionsCents / monthlyGrossCents) * 100 : 0;
+  const employerTotalCostCents = monthlyGrossCents + statutoryErCents;
+
+  // Semi-monthly exact cutoff conservation (sub-items sum strictly to cutoff gross)
+  const cutoffBasicCents = Math.round(monthlyBasicCents / 2);
+  const cutoffTaxAllowCents = Math.round(monthlyTaxableAllowCents / 2);
+  const cutoffDeMinimisCents = Math.round(monthlyDeMinimisCents / 2);
+  const cutoffGrossCents = cutoffBasicCents + cutoffTaxAllowCents + cutoffDeMinimisCents;
+  const cutoffSssEeCents = Math.round(sss.eeCents / 2);
+  const cutoffPhEeCents = Math.round(philhealth.eeCents / 2);
+  const cutoffPagEeCents = Math.round(pagibig.eeCents / 2);
+  const cutoffStatEeCents = cutoffSssEeCents + cutoffPhEeCents + cutoffPagEeCents;
+  const cutoffTaxableCents = Math.max(0, (cutoffBasicCents + cutoffTaxAllowCents) - cutoffStatEeCents);
+  const cutoffTaxCents = Math.round(withholding.taxCents / 2);
+  const cutoffNetCents = Math.max(0, cutoffGrossCents - cutoffStatEeCents - cutoffTaxCents);
+
+  // Annual summary including 13th month / bonuses & PHP 90k exemption (RA 10963)
+  const annualBonusCents = cfg.auto13th ? monthlyBasicCents : cfg.bonusAnnualInputCents;
+  const exemptBonusCents = Math.min(THIRTEENTH_EXEMPT_CAP_CENTS, annualBonusCents);
+  const taxableBonusCents = Math.max(0, annualBonusCents - THIRTEENTH_EXEMPT_CAP_CENTS);
+  const annualGrossCents = (monthlyGrossCents * 12) + annualBonusCents;
+  const annualStatutoryEeCents = statutoryEeCents * 12;
+  const annualTaxableCents = (rawTaxableCents * 12) + taxableBonusCents;
+  const annualIncomeTaxCents = calculateAnnualIncomeTax(annualTaxableCents, cfg.isMwe);
+  const annualNetCents = Math.max(0, annualGrossCents - annualStatutoryEeCents - annualIncomeTaxCents);
+
+  return {
+    config: cfg,
+    monthly: {
+      basicCents: monthlyBasicCents,
+      taxableAllowCents: monthlyTaxableAllowCents,
+      deMinimisCents: monthlyDeMinimisCents,
+      grossTaxableCents: monthlyGrossTaxableCents,
+      grossCents: monthlyGrossCents,
+      sss,
+      philhealth,
+      pagibig,
+      statutoryEeCents,
+      statutoryErCents,
+      taxableCents: withholding.taxableCents,
+      taxCents: withholding.taxCents,
+      bracket: withholding.bracket,
+      totalDeductionsCents: monthlyDeductionsCents,
+      netCents: monthlyNetCents,
+      effectiveDeductionPct,
+      employerTotalCostCents
+    },
+    semiMonthly: {
+      basicCents: cutoffBasicCents,
+      taxAllowCents: cutoffTaxAllowCents,
+      deMinimisCents: cutoffDeMinimisCents,
+      grossCents: cutoffGrossCents,
+      sssEeCents: cutoffSssEeCents,
+      philhealthEeCents: cutoffPhEeCents,
+      pagibigEeCents: cutoffPagEeCents,
+      statutoryEeCents: cutoffStatEeCents,
+      taxableCents: cutoffTaxableCents,
+      taxCents: cutoffTaxCents,
+      netCents: cutoffNetCents
+    },
+    annual: {
+      bonusCents: annualBonusCents,
+      exemptBonusCents,
+      taxableBonusCents,
+      grossCents: annualGrossCents,
+      statutoryEeCents: annualStatutoryEeCents,
+      taxableCents: annualTaxableCents,
+      taxCents: annualIncomeTaxCents,
+      netCents: annualNetCents
+    }
+  };
+}
+
+function sanitizeCsvCell(val) {
+  const str = String(val ?? '');
+  const escaped = /^[=+\-@\t\r]/.test(str) ? "'" + str : str;
+  if (/[",\n\r]/.test(escaped)) {
+    return '"' + escaped.replaceAll('"', '""') + '"';
+  }
+  return escaped;
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    LAW_META,
+    BIR_MONTHLY_BRACKETS,
+    BIR_ANNUAL_BRACKETS,
+    THIRTEENTH_EXEMPT_CAP_CENTS,
+    isLawReviewDue,
+    parseIsoUtcMs,
+    parsePhpToCents,
+    formatPhp,
+    calculateSss,
+    calculatePhilHealth,
+    calculatePagIbig,
+    calculateMonthlyWithholdingTax,
+    calculateAnnualIncomeTax,
+    evaluatePayroll,
+    sanitizeCsvCell
+  };
+}
+</script>
+<script>
+'use strict';
+
+(() => {
+  const STORAGE_KEY = 'ph-train-net.state.v1';
+  const LANG_KEY = 'ph-train-net.language';
+
+  const el = id => document.getElementById(id);
+  const dialog = document.querySelector('dialog');
+  const toast = el('toast');
+  const toastText = el('toastText');
+  const toastUndo = el('toastUndo');
+
+  const SAMPLE_STATE = {
+    payPeriod: 'monthly',
+    basicInputCents: 4500000,
+    taxableAllowCents: 0,
+    deMinimisCents: 200000,
+    isMwe: false,
+    auto13th: true,
+    bonusAnnualInputCents: 0
+  };
+
+  let state = loadState();
+  let undoSnapshot = null;
+  let toastTimer = 0;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem('archive:ph-train-net:v001:' + STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          return {
+            payPeriod: ['monthly', 'semi-monthly', 'annual'].includes(parsed.payPeriod) ? parsed.payPeriod : 'monthly',
+            basicInputCents: Number.isFinite(parsed.basicInputCents) ? Math.max(0, Math.round(parsed.basicInputCents)) : 4500000,
+            taxableAllowCents: Number.isFinite(parsed.taxableAllowCents) ? Math.max(0, Math.round(parsed.taxableAllowCents)) : 0,
+            deMinimisCents: Number.isFinite(parsed.deMinimisCents) ? Math.max(0, Math.round(parsed.deMinimisCents)) : 200000,
+            isMwe: Boolean(parsed.isMwe),
+            auto13th: parsed.auto13th !== undefined ? Boolean(parsed.auto13th) : true,
+            bonusAnnualInputCents: Number.isFinite(parsed.bonusAnnualInputCents) ? Math.max(0, Math.round(parsed.bonusAnnualInputCents)) : 0
+          };
+        }
+      }
+    } catch {}
+    return { ...SAMPLE_STATE };
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem('archive:ph-train-net:v001:' + STORAGE_KEY, JSON.stringify(state));
+    } catch {}
+  }
+
+  function showToast(message, undoHandler = null, durationMs = 2800) {
+    if (!toast || !toastText) return;
+    clearTimeout(toastTimer);
+    toastText.textContent = String(message ?? '');
+    if (toastUndo) {
+      if (typeof undoHandler === 'function') {
+        toastUndo.hidden = false;
+        toastUndo.onclick = () => {
+          undoHandler();
+          hideToast();
+        };
+      } else {
+        toastUndo.hidden = true;
+        toastUndo.onclick = null;
+      }
+    }
+    if (typeof toast.showPopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      try { toast.showPopover(); } catch {}
+    }
+    toast.classList.add('show');
+    toastTimer = setTimeout(hideToast, durationMs);
+  }
+
+  function hideToast() {
+    clearTimeout(toastTimer);
+    if (!toast) return;
+    toast.classList.remove('show');
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }
+
+  function formatInputPhp(cents) {
+    if (!cents) return '';
+    return cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2);
+  }
+
+  // Wire single-language [en] safely per R127 (hidden #language kept for contract safety)
+  const language = el('language');
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { choice ||= matchLanguage(localStorage.getItem('archive:ph-train-net:v001:' + LANG_KEY)); } catch {}
+  if (el('version')) el('version').textContent = RELEASE;
+  if (language) {
+    language.add(new Option('', 'auto'));
+    for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+    language.onchange = () => {
+      choice = matchLanguage(language.value);
+      try {
+        if (choice) localStorage.setItem('archive:ph-train-net:v001:' + LANG_KEY, choice);
+        else localStorage.removeItem('archive:ph-train-net:v001:' + LANG_KEY);
+      } catch {}
+      translate();
+    };
+  }
+
+  function translate() {
+    const code = choice || detectLanguage(navigator.languages, navigator.language);
+    const t = messages[code] || messages.en;
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    if (language && language.options[0]) {
+      language.options[0].textContent = t.auto;
+      language.value = choice || 'auto';
+      language.setAttribute('aria-label', t.language);
+    }
+    for (const id of ['help', 'close']) {
+      const node = el(id);
+      if (node && t[id]) node.setAttribute('aria-label', t[id]);
+    }
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const key = node.dataset.text;
+      if (t[key]) node.textContent = t[key];
+    }
+    const moreApps = el('moreApps');
+    if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+    const fb = el('feedback');
+    if (fb) {
+      const ver = typeof RELEASE === 'string' ? RELEASE : '';
+      const params = new URLSearchParams({ app: 'ph-train-net', v: ver, lang: code });
+      fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    }
+    const metaEl = el('dialogLawMeta');
+    if (metaEl && typeof LAW_META !== 'undefined') {
+      metaEl.textContent = `Region: ${LAW_META.region} · Tax Year: ${LAW_META.taxYear} · Effective: ${LAW_META.effectiveFrom} · Review Due: ${LAW_META.reviewDue} · Authorities: ${LAW_META.authority}`;
+    }
+  }
+
+  function updateReviewBanner() {
+    const banner = el('lawReviewBanner');
+    const text = el('lawReviewText');
+    if (!banner || !text) return;
+    const overdue = isLawReviewDue(new Date());
+    banner.hidden = !overdue;
+    if (overdue) {
+      text.textContent = messages.en.reviewWarning.replace('{date}', LAW_META.reviewDue);
+    }
+  }
+
+  function syncInputsFromState() {
+    el('basicSalary').value = formatInputPhp(state.basicInputCents);
+    el('taxableAllow').value = formatInputPhp(state.taxableAllowCents);
+    el('deMinimis').value = formatInputPhp(state.deMinimisCents);
+    el('mweToggle').checked = state.isMwe;
+    el('auto13thToggle').checked = state.auto13th;
+    el('custom13th').value = formatInputPhp(state.bonusAnnualInputCents);
+    el('custom13thWrap').hidden = state.auto13th;
+
+    for (const btn of document.querySelectorAll('.seg-btn[data-basis]')) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.basis === state.payPeriod));
+    }
+    for (const btn of document.querySelectorAll('.preset-btn[data-preset]')) {
+      const presetCents = Number(btn.dataset.preset) * 100;
+      const active = state.payPeriod === 'monthly' && state.basicInputCents === presetCents;
+      btn.setAttribute('aria-pressed', String(active));
+    }
+  }
+
+  let latestResult = null;
+
+  function render() {
+    const res = evaluatePayroll(state);
+    latestResult = res;
+    const m = res.monthly;
+    const s = res.semiMonthly;
+    const a = res.annual;
+
+    el('heroNetOutput').textContent = formatPhp(m.netCents);
+    el('kpiCutoff').textContent = formatPhp(s.netCents);
+    const keepPct = m.grossCents > 0 ? ((m.netCents / m.grossCents) * 100).toFixed(1) : '0.0';
+    el('kpiKeepRate').textContent = `${keepPct}%`;
+    el('heroBracketPill').textContent = state.isMwe ? 'MWE Tax-Exempt' : `${m.bracket.ratePct}% TRAIN Bracket`;
+
+    el('mobileStripNet').textContent = formatPhp(m.netCents);
+    el('mobileStripSub').textContent = `Cutoff ${formatPhp(s.netCents)} · View Payslip →`;
+
+    el('bracketBadge').textContent = state.isMwe ? '0% (MWE)' : m.bracket.label;
+    const activeTierId = state.isMwe ? 'b0' : m.bracket.id;
+    for (const seg of document.querySelectorAll('.tier-seg[data-tier]')) {
+      seg.classList.toggle('is-active', seg.dataset.tier === activeTierId);
+    }
+
+    el('mBasic').textContent = formatPhp(m.basicCents);
+    el('sBasic').textContent = formatPhp(s.basicCents);
+
+    const hasAllow = m.taxableAllowCents > 0;
+    el('rowTaxableAllowTr').hidden = !hasAllow;
+    el('mTaxAllow').textContent = formatPhp(m.taxableAllowCents);
+    el('sTaxAllow').textContent = formatPhp(s.taxAllowCents);
+
+    const hasDeMinimis = m.deMinimisCents > 0;
+    el('rowDeMinimisTr').hidden = !hasDeMinimis;
+    el('mDeMinimis').textContent = formatPhp(m.deMinimisCents);
+    el('sDeMinimis').textContent = formatPhp(s.deMinimisCents);
+
+    el('mGross').textContent = formatPhp(m.grossCents);
+    el('sGross').textContent = formatPhp(s.grossCents);
+
+    el('labelSssEe').textContent = `SSS Employee (5% · MSC ${formatPhp(m.sss.mscCents)})`;
+    el('subSssDetail').textContent = m.sss.eeMpfCents > 0
+      ? `Reg SS ${formatPhp(m.sss.eeRegCents)} + MPF ${formatPhp(m.sss.eeMpfCents)}`
+      : (m.sss.eeCents > 0 ? `Reg SS ${formatPhp(m.sss.eeRegCents)} (no MPF <= PHP 20k)` : '');
+    el('mSssEe').textContent = `-${formatPhp(m.sss.eeCents)}`;
+    el('sSssEe').textContent = `-${formatPhp(s.sssEeCents)}`;
+
+    el('mPhEe').textContent = `-${formatPhp(m.philhealth.eeCents)}`;
+    el('sPhEe').textContent = `-${formatPhp(s.philhealthEeCents)}`;
+
+    el('labelPagEe').textContent = `Pag-IBIG Employee (${m.pagibig.eeRatePct}% · max PHP 200)`;
+    el('mPagEe').textContent = `-${formatPhp(m.pagibig.eeCents)}`;
+    el('sPagEe').textContent = `-${formatPhp(s.pagibigEeCents)}`;
+
+    el('mStatEe').textContent = `-${formatPhp(m.statutoryEeCents)}`;
+    el('sStatEe').textContent = `-${formatPhp(s.statutoryEeCents)}`;
+
+    el('mTaxable').textContent = formatPhp(m.taxableCents);
+    el('sTaxable').textContent = formatPhp(s.taxableCents);
+
+    el('subTaxDetail').textContent = state.isMwe ? 'MWE statutory exemption' : m.bracket.label;
+    el('mTax').textContent = `-${formatPhp(m.taxCents)}`;
+    el('sTax').textContent = `-${formatPhp(s.taxCents)}`;
+
+    el('mNet').textContent = formatPhp(m.netCents);
+    el('sNet').textContent = formatPhp(s.netCents);
+
+    el('ctcFoot').textContent = `Employer Cost (CTC): ${formatPhp(m.employerTotalCostCents)}/mo (SSS ER+EC ${formatPhp(m.sss.erCents)}, PhilHealth ${formatPhp(m.philhealth.erCents)}, Pag-IBIG ${formatPhp(m.pagibig.erCents)})`;
+    el('annualFoot').textContent = `Annualized (with 13th-Mo): Gross ${formatPhp(a.grossCents)} · Exempt Bonus ${formatPhp(a.exemptBonusCents)} · Annual Tax ${formatPhp(a.taxCents)} · Net ${formatPhp(a.netCents)}`;
+  }
+
+  function switchTab(targetPanelId) {
+    const map = [
+      { tab: el('tabCalc'), panel: el('panelCalc') },
+      { tab: el('tabPayslip'), panel: el('panelResult') },
+      { tab: el('tabSchedules'), panel: el('panelSchedules') }
+    ];
+    for (const item of map) {
+      const active = item.panel.id === targetPanelId;
+      item.tab.setAttribute('aria-selected', String(active));
+      item.panel.classList.toggle('is-active', active);
+    }
+  }
+
+  el('tabCalc').onclick = () => switchTab('panelCalc');
+  el('tabPayslip').onclick = () => switchTab('panelResult');
+  el('tabSchedules').onclick = () => switchTab('panelSchedules');
+  el('mobileLiveStrip').onclick = () => switchTab('panelResult');
+
+  for (const btn of document.querySelectorAll('.seg-btn[data-basis]')) {
+    btn.onclick = () => {
+      state.payPeriod = btn.dataset.basis;
+      saveState();
+      syncInputsFromState();
+      render();
+    };
+  }
+
+  for (const btn of document.querySelectorAll('.preset-btn[data-preset]')) {
+    btn.onclick = () => {
+      state.payPeriod = 'monthly';
+      state.basicInputCents = Number(btn.dataset.preset) * 100;
+      saveState();
+      syncInputsFromState();
+      render();
+    };
+  }
+
+  el('basicSalary').oninput = e => {
+    state.basicInputCents = parsePhpToCents(e.target.value, 120_000_000);
+    for (const btn of document.querySelectorAll('.preset-btn[data-preset]')) {
+      const presetCents = Number(btn.dataset.preset) * 100;
+      btn.setAttribute('aria-pressed', String(state.payPeriod === 'monthly' && state.basicInputCents === presetCents));
+    }
+    saveState();
+    render();
+  };
+
+  el('taxableAllow').oninput = e => {
+    state.taxableAllowCents = parsePhpToCents(e.target.value);
+    saveState();
+    render();
+  };
+
+  el('deMinimis').oninput = e => {
+    state.deMinimisCents = parsePhpToCents(e.target.value);
+    saveState();
+    render();
+  };
+
+  el('mweToggle').onchange = e => {
+    state.isMwe = e.target.checked;
+    saveState();
+    render();
+  };
+
+  el('auto13thToggle').onchange = e => {
+    state.auto13th = e.target.checked;
+    el('custom13thWrap').hidden = state.auto13th;
+    saveState();
+    render();
+  };
+
+  el('custom13th').oninput = e => {
+    state.bonusAnnualInputCents = parsePhpToCents(e.target.value, 120_000_000);
+    saveState();
+    render();
+  };
+
+  el('sampleBtn').onclick = () => {
+    undoSnapshot = { ...state };
+    state = { ...SAMPLE_STATE };
+    saveState();
+    syncInputsFromState();
+    render();
+    showToast(messages.en.sampleToast, () => {
+      if (!undoSnapshot) return;
+      state = undoSnapshot;
+      undoSnapshot = null;
+      saveState();
+      syncInputsFromState();
+      render();
+    });
+  };
+
+  el('clearBtn').onclick = () => {
+    undoSnapshot = { ...state };
+    state = {
+      payPeriod: 'monthly',
+      basicInputCents: 0,
+      taxableAllowCents: 0,
+      deMinimisCents: 0,
+      isMwe: false,
+      auto13th: true,
+      bonusAnnualInputCents: 0
+    };
+    saveState();
+    syncInputsFromState();
+    render();
+    showToast(messages.en.clearedToast, () => {
+      if (!undoSnapshot) return;
+      state = undoSnapshot;
+      undoSnapshot = null;
+      saveState();
+      syncInputsFromState();
+      render();
+    });
+  };
+
+  async function copyText(text, successMsg) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(successMsg);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? successMsg : messages.en.shareFailed);
+    } catch {
+      showToast(messages.en.shareFailed);
+    }
+  }
+
+  el('copyBtn').onclick = () => {
+    if (!latestResult) return;
+    const m = latestResult.monthly;
+    const s = latestResult.semiMonthly;
+    const lines = [
+      'PH TRAIN Net Salary Breakdown (2025-2026)',
+      `Monthly Gross: ${formatPhp(m.grossCents)}`,
+      `SSS Employee (5%): -${formatPhp(m.sss.eeCents)}`,
+      `PhilHealth Employee (2.5%): -${formatPhp(m.philhealth.eeCents)}`,
+      `Pag-IBIG Employee: -${formatPhp(m.pagibig.eeCents)}`,
+      `BIR TRAIN Tax (${m.bracket.label}): -${formatPhp(m.taxCents)}`,
+      `Monthly Net Take-Home: ${formatPhp(m.netCents)}`,
+      `Semi-Monthly Cutoff: ${formatPhp(s.netCents)}`,
+      `Employer Total Cost (CTC): ${formatPhp(m.employerTotalCostCents)}/mo`
+    ];
+    copyText(lines.join('\n'), messages.en.copiedToast);
+  };
+
+  el('csvBtn').onclick = () => {
+    if (!latestResult) return;
+    const m = latestResult.monthly;
+    const s = latestResult.semiMonthly;
+    const rows = [
+      ['Component', 'Monthly (PHP)', 'Semi-Monthly (PHP)'],
+      ['Basic Salary', (m.basicCents / 100).toFixed(2), (s.basicCents / 100).toFixed(2)],
+      ['Taxable Allowance', (m.taxableAllowCents / 100).toFixed(2), (s.taxAllowCents / 100).toFixed(2)],
+      ['De Minimis (Non-Taxable)', (m.deMinimisCents / 100).toFixed(2), (s.deMinimisCents / 100).toFixed(2)],
+      ['Total Gross Pay', (m.grossCents / 100).toFixed(2), (s.grossCents / 100).toFixed(2)],
+      ['SSS Employee (5%)', (-m.sss.eeCents / 100).toFixed(2), (-s.sssEeCents / 100).toFixed(2)],
+      ['PhilHealth Employee (2.5%)', (-m.philhealth.eeCents / 100).toFixed(2), (-s.philhealthEeCents / 100).toFixed(2)],
+      ['Pag-IBIG Employee', (-m.pagibig.eeCents / 100).toFixed(2), (-s.pagibigEeCents / 100).toFixed(2)],
+      ['Total Statutory Deductions', (-m.statutoryEeCents / 100).toFixed(2), (-s.statutoryEeCents / 100).toFixed(2)],
+      ['Taxable Compensation', (m.taxableCents / 100).toFixed(2), (s.taxableCents / 100).toFixed(2)],
+      ['BIR TRAIN Withholding Tax', (-m.taxCents / 100).toFixed(2), (-s.taxCents / 100).toFixed(2)],
+      ['Net Take-Home Pay', (m.netCents / 100).toFixed(2), (s.netCents / 100).toFixed(2)],
+      ['Employer Total Cost (CTC)', (m.employerTotalCostCents / 100).toFixed(2), (Math.round(m.employerTotalCostCents / 2) / 100).toFixed(2)]
+    ];
+    const csvBody = '\uFEFF' + rows.map(r => r.map(sanitizeCsvCell).join(',')).join('\r\n');
+    const blob = new Blob([csvBody], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.setAttribute('href', url);
+    a.setAttribute('download', 'ph-train-payslip.csv');
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(messages.en.csvToast);
+  };
+
+  el('printBtn').onclick = () => {
+    window.print();
+  };
+
+  el('help').onclick = () => dialog.showModal();
+
+  const shareBtn = el('share');
+  if (shareBtn) {
+    shareBtn.onclick = async () => {
+      const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+      const title = document.title;
+      const summary = url ? `${title} — ${url}` : title;
+      if (typeof navigator.share === 'function') {
+        try {
+          await navigator.share(url ? { title, text: title, url } : { title, text: title });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      copyText(summary, messages.en.shareCopied);
+    };
+  }
+
+  window.addEventListener('languagechange', () => { if (!choice) translate(); });
+
+  translate();
+  updateReviewBanner();
+  syncInputsFromState();
+  render();
+})();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'ph-train-net-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>

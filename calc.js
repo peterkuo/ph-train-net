@@ -1,328 +1,370 @@
 'use strict';
 
-// Philippines TRAIN Law (RA 10963) + SSS (2025 Circular 2024-006, 15%) +
-// PhilHealth (RA 11223, 5%) + Pag-IBIG (PHP 200 EE/ER cap) payroll engine.
-// All monetary amounts are handled in integer centavos (1 PHP = 100 centavos)
-// to guarantee zero floating-point rounding drift.
+// Thin compatibility adapter delegating 100% of Philippines TRAIN Law (RA 10963),
+// SSS (2025 Circ. 2024-006, 15%), PhilHealth (RA 11223, 5%), and Pag-IBIG (PHP 200 cap)
+// calculations to the compiled, deterministic BigInt CalculatorKit engine (`calc-kit.js` + `calc-descriptor.js`).
 
-const LAW_META = Object.freeze({
-  region: 'PH',
-  taxYear: '2025-2026',
-  effectiveFrom: '2025-01-01',
-  reviewDue: '2027-01-01',
-  authority: 'BIR (RA 10963 TRAIN), SSS (Circ. 2024-006), PhilHealth (RA 11223), Pag-IBIG Fund',
-  officialUrl: 'https://www.bir.gov.ph/WithholdingTax'
-});
+(function (root) {
+  const isCjs = typeof module !== 'undefined' && module.exports && typeof require === 'function';
+  const kit = isCjs ? require('./calc-kit.js') : root.CalculatorKit;
+  const descriptor = isCjs ? require('./calc-descriptor.js') : root.CalculatorDescriptor;
 
-const MAX_MONTHLY_CENTS = 1_000_000_000; // PHP 10,000,000.00 / mo ceiling
-const SSS_MSC_MIN_CENTS = 500_000;       // PHP 5,000.00
-const SSS_MSC_MAX_CENTS = 3_500_000;     // PHP 35,000.00
-const SSS_REG_CAP_CENTS = 2_000_000;     // PHP 20,000.00 Regular SS cap; excess -> MPF/WISP
-const SSS_STEP_CENTS = 50_000;           // PHP 500.00 bracket step
-const SSS_HALF_STEP_CENTS = 25_000;      // PHP 250.00 bracket boundary offset
-const SSS_EC_HIGH_MSC_CENTS = 1_500_000; // PHP 15,000.00 threshold for EC PHP 30 vs PHP 10
-
-const PHILHEALTH_FLOOR_CENTS = 1_000_000;   // PHP 10,000.00
-const PHILHEALTH_CEILING_CENTS = 10_000_000; // PHP 100,000.00
-const PAGIBIG_MFS_CAP_CENTS = 1_000_000;     // PHP 10,000.00 Maximum Fund Salary
-const PAGIBIG_LOW_SALARY_CENTS = 150_000;    // PHP 1,500.00 (1% EE if <= 1,500, else 2%)
-const THIRTEENTH_EXEMPT_CAP_CENTS = 9_000_000; // PHP 90,000.00 annual tax-exempt cap
-
-const BIR_MONTHLY_BRACKETS = Object.freeze([
-  { id: 'b0', minCents: 0, maxCents: 2_083_300, baseTaxCents: 0, ratePct: 0, label: '0% (<= PHP 20,833/mo)' },
-  { id: 'b15', minCents: 2_083_300, maxCents: 3_333_300, baseTaxCents: 0, ratePct: 15, label: '15% (> PHP 20,833)' },
-  { id: 'b20', minCents: 3_333_300, maxCents: 6_666_700, baseTaxCents: 187_500, ratePct: 20, label: '20% (> PHP 33,333)' },
-  { id: 'b25', minCents: 6_666_700, maxCents: 16_666_700, baseTaxCents: 854_180, ratePct: 25, label: '25% (> PHP 66,667)' },
-  { id: 'b30', minCents: 16_666_700, maxCents: 66_666_700, baseTaxCents: 3_354_180, ratePct: 30, label: '30% (> PHP 166,667)' },
-  { id: 'b35', minCents: 66_666_700, maxCents: Infinity, baseTaxCents: 18_354_180, ratePct: 35, label: '35% (> PHP 666,667)' }
-]);
-
-const BIR_ANNUAL_BRACKETS = Object.freeze([
-  { minCents: 0, maxCents: 25_000_000, baseTaxCents: 0, ratePct: 0 },
-  { minCents: 25_000_000, maxCents: 40_000_000, baseTaxCents: 0, ratePct: 15 },
-  { minCents: 40_000_000, maxCents: 80_000_000, baseTaxCents: 2_250_000, ratePct: 20 },
-  { minCents: 80_000_000, maxCents: 200_000_000, baseTaxCents: 10_250_000, ratePct: 25 },
-  { minCents: 200_000_000, maxCents: 800_000_000, baseTaxCents: 40_250_000, ratePct: 30 },
-  { minCents: 800_000_000, maxCents: Infinity, baseTaxCents: 220_250_000, ratePct: 35 }
-]);
-
-function parseIsoUtcMs(isoDate) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || '').trim());
-  if (!m) return NaN;
-  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-}
-
-function isLawReviewDue(nowDate = new Date()) {
-  const dueMs = parseIsoUtcMs(LAW_META.reviewDue);
-  if (!Number.isFinite(dueMs)) return false;
-  const todayUtcMs = Date.UTC(nowDate.getUTCFullYear(), nowDate.getUTCMonth(), nowDate.getUTCDate());
-  return todayUtcMs > dueMs;
-}
-
-function clampCents(val, max = MAX_MONTHLY_CENTS) {
-  const n = Number(val);
-  if (!Number.isFinite(n) || n <= 0) return 0;
-  return Math.min(max, Math.round(n));
-}
-
-function parsePhpToCents(raw, maxPhp = MAX_MONTHLY_CENTS / 100) {
-  if (typeof raw === 'number') {
-    if (!Number.isFinite(raw) || raw <= 0) return 0;
-    return Math.min(Math.round(maxPhp * 100), Math.round(raw * 100));
+  if (!kit || !descriptor) {
+    throw new Error('CalculatorKit runtime or descriptor is not loaded.');
   }
-  const cleaned = String(raw ?? '').replace(/[₱,\s]/g, '').trim();
-  if (!cleaned) return 0;
-  const val = Number.parseFloat(cleaned);
-  if (!Number.isFinite(val) || val <= 0) return 0;
-  return Math.min(Math.round(maxPhp * 100), Math.round(val * 100));
-}
 
-function formatPhp(cents) {
-  const safe = Number.isFinite(cents) ? Math.round(cents) : 0;
-  const sign = safe < 0 ? '-' : '';
-  const abs = Math.abs(safe);
-  const pesos = Math.floor(abs / 100);
-  const centavos = String(abs % 100).padStart(2, '0');
-  const grouped = String(pesos).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  return `${sign}\u20b1${grouped}.${centavos}`;
-}
+  const engine = kit.createCalculatorEngine(descriptor);
+  const p = descriptor.params.ph2025;
 
-function calculateSss(monthlyBaseCents) {
-  const base = clampCents(monthlyBaseCents);
-  if (base <= 0) {
-    return { mscCents: 0, eeRegCents: 0, eeMpfCents: 0, eeCents: 0, erRegCents: 0, erMpfCents: 0, ecCents: 0, erCents: 0, totalCents: 0 };
+  const LAW_META = Object.freeze({
+    region: descriptor.LAW_META.region,
+    taxYear: descriptor.LAW_META.taxYear,
+    effectiveFrom: descriptor.LAW_META.effectiveFrom,
+    reviewDue: descriptor.LAW_META.reviewDue,
+    authority: descriptor.LAW_META.authority,
+    officialUrl: descriptor.LAW_META.officialUrl
+  });
+
+  const THIRTEENTH_EXEMPT_CAP_CENTS = Number(p.thirteenthExemptCapCents);
+
+  const MONTHLY_LABELS = Object.freeze([
+    '0% (<= PHP 20,833/mo)',
+    '15% (> PHP 20,833)',
+    '20% (> PHP 33,333)',
+    '25% (> PHP 66,667)',
+    '30% (> PHP 166,667)',
+    '35% (> PHP 666,667)'
+  ]);
+
+  const MONTHLY_IDS = Object.freeze(['b0', 'b15', 'b20', 'b25', 'b30', 'b35']);
+
+  function buildBrackets(tiers, withLabels) {
+    let prev = 0;
+    let cumBaseTaxCents = 0;
+    return Object.freeze(tiers.map((t, i) => {
+      const maxCents = t.upTo === null ? Infinity : Number(t.upTo);
+      const ratePct = Number(t.rateNum);
+      const entry = {
+        minCents: prev,
+        maxCents,
+        baseTaxCents: cumBaseTaxCents,
+        ratePct
+      };
+      if (withLabels) {
+        entry.id = MONTHLY_IDS[i] || `b${ratePct}`;
+        entry.label = MONTHLY_LABELS[i] || `${ratePct}%`;
+      }
+      if (Number.isFinite(maxCents)) {
+        cumBaseTaxCents += Math.round(((maxCents - prev) * ratePct) / 100);
+        prev = maxCents;
+      }
+      return Object.freeze(entry);
+    }));
   }
-  const stepped = Math.floor((base + SSS_HALF_STEP_CENTS) / SSS_STEP_CENTS) * SSS_STEP_CENTS;
-  const mscCents = Math.min(SSS_MSC_MAX_CENTS, Math.max(SSS_MSC_MIN_CENTS, stepped));
-  const regMsc = Math.min(mscCents, SSS_REG_CAP_CENTS);
-  const mpfMsc = Math.max(0, mscCents - SSS_REG_CAP_CENTS);
 
-  const eeRegCents = Math.round(regMsc * 0.05);
-  const eeMpfCents = Math.round(mpfMsc * 0.05);
-  const eeCents = eeRegCents + eeMpfCents;
+  const BIR_MONTHLY_BRACKETS = buildBrackets(p.birMonthlyTiers, true);
+  const BIR_ANNUAL_BRACKETS = buildBrackets(p.birAnnualTiers, false);
 
-  const erRegCents = Math.round(regMsc * 0.10);
-  const erMpfCents = Math.round(mpfMsc * 0.10);
-  const ecCents = mscCents >= SSS_EC_HIGH_MSC_CENTS ? 3_000 : 1_000;
-  const erCents = erRegCents + erMpfCents + ecCents;
-
-  return {
-    mscCents,
-    eeRegCents,
-    eeMpfCents,
-    eeCents,
-    erRegCents,
-    erMpfCents,
-    ecCents,
-    erCents,
-    totalCents: eeCents + erCents
-  };
-}
-
-function calculatePhilHealth(monthlyBaseCents) {
-  const base = clampCents(monthlyBaseCents);
-  if (base <= 0) {
-    return { salaryBaseCents: 0, totalCents: 0, eeCents: 0, erCents: 0 };
+  function findMonthlyBracket(ratePct, isMwe) {
+    if (isMwe || ratePct === 0) return BIR_MONTHLY_BRACKETS[0];
+    return BIR_MONTHLY_BRACKETS.find(b => b.ratePct === ratePct) || BIR_MONTHLY_BRACKETS[0];
   }
-  const salaryBaseCents = Math.min(PHILHEALTH_CEILING_CENTS, Math.max(PHILHEALTH_FLOOR_CENTS, base));
-  const totalCents = Math.round(salaryBaseCents * 0.05);
-  const eeCents = Math.floor(totalCents / 2);
-  const erCents = totalCents - eeCents;
-  return { salaryBaseCents, totalCents, eeCents, erCents };
-}
 
-function calculatePagIbig(monthlyBaseCents) {
-  const base = clampCents(monthlyBaseCents);
-  if (base <= 0) {
-    return { mfsBaseCents: 0, eeRatePct: 0, eeCents: 0, erCents: 0, totalCents: 0 };
+  function centsToDecimalStr(cents) {
+    const safe = Number.isFinite(cents) && cents > 0 ? Math.round(cents) : 0;
+    const str = String(safe).padStart(3, '0');
+    return `${str.slice(0, -2)}.${str.slice(-2)}`;
   }
-  const mfsBaseCents = Math.min(PAGIBIG_MFS_CAP_CENTS, base);
-  const eeRatePct = base <= PAGIBIG_LOW_SALARY_CENTS ? 1 : 2;
-  const eeCents = Math.round((mfsBaseCents * eeRatePct) / 100);
-  const erCents = Math.round((mfsBaseCents * 2) / 100);
-  return { mfsBaseCents, eeRatePct, eeCents, erCents, totalCents: eeCents + erCents };
-}
 
-function calculateMonthlyWithholdingTax(taxableMonthlyCents, isMwe = false) {
-  const taxable = clampCents(taxableMonthlyCents);
-  if (isMwe || taxable <= 2_083_300) {
+  function toNum(bigVal) {
+    return kit.toSafeIntegerOrThrow(bigVal);
+  }
+
+  function parseIsoUtcMs(isoDate) {
+    const res = kit.parseStrictIsoDate(isoDate);
+    return res.status === 'ok' ? res.value.dayIndex * 86_400_000 : NaN;
+  }
+
+  function isLawReviewDue(nowDate = new Date()) {
+    return Boolean(kit.checkLawReviewDue(descriptor.LAW_META, nowDate).due);
+  }
+
+  function parsePhpToCentsStrict(raw, maxPhp = 120_000_000) {
+    const strVal = typeof raw === 'number'
+      ? (Number.isFinite(raw) ? String(raw) : '__invalid__')
+      : raw;
+    const parsed = kit.parseStrictInputNumber(strVal, {
+      digits: 2,
+      decimal: '.',
+      group: ',',
+      allowGrouping: true,
+      signed: false,
+      min: 0n,
+      max: BigInt(Math.round(maxPhp * 100))
+    });
+    if (parsed.status !== 'ok') {
+      return { status: parsed.status, cents: null, reason: parsed.reason };
+    }
+    return { status: 'ok', cents: toNum(parsed.value), reason: null };
+  }
+
+  function parsePhpToCents(raw, maxPhp = 10_000_000) {
+    const res = parsePhpToCentsStrict(raw, maxPhp);
+    return res.status === 'ok' ? res.cents : 0;
+  }
+
+  function formatPhp(cents) {
+    const safe = Number.isFinite(cents) ? Math.round(cents) : 0;
+    return kit.formatMinorCurrencyBigInt(BigInt(safe), {
+      digits: 2,
+      decimal: '.',
+      group: ',',
+      symbol: '\u20b1',
+      symbolPosition: 'prefix',
+      space: ''
+    }).replace('\u2212', '-');
+  }
+
+  function formatInputPhp(cents) {
+    if (!Number.isFinite(cents) || cents <= 0) return '0';
+    const rounded = Math.round(cents);
+    return rounded % 100 === 0 ? String(rounded / 100) : (rounded / 100).toFixed(2);
+  }
+
+  function adaptSnapshot(res, rawCfg) {
+    const o = res.snapshot.outputs;
+    const isMwe = Boolean(rawCfg.isMwe);
+    const monthlyGrossCents = toNum(o.monthlyGrossCents);
+    const monthlyDeductionsCents = toNum(o.monthlyTotalDeductionsCents);
+    const bracket = findMonthlyBracket(toNum(o.monthlyMarginalRatePct), isMwe);
+
     return {
-      taxableCents: taxable,
-      taxCents: 0,
-      bracket: BIR_MONTHLY_BRACKETS[0],
+      config: {
+        payPeriod: rawCfg.payPeriod,
+        basicInputCents: toNum(parsePhpToCentsStrict(rawCfg.basicSalary, 120_000_000).cents ?? 0),
+        taxableAllowCents: toNum(parsePhpToCentsStrict(rawCfg.taxableAllow, 10_000_000).cents ?? 0),
+        deMinimisCents: toNum(parsePhpToCentsStrict(rawCfg.deMinimis, 10_000_000).cents ?? 0),
+        isMwe,
+        auto13th: Boolean(rawCfg.auto13th),
+        bonusAnnualInputCents: toNum(parsePhpToCentsStrict(rawCfg.bonusAnnualInput, 120_000_000).cents ?? 0)
+      },
+      monthly: {
+        basicCents: toNum(o.monthlyBasicCents),
+        taxableAllowCents: toNum(o.monthlyTaxableAllowCents),
+        deMinimisCents: toNum(o.monthlyDeMinimisCents),
+        grossTaxableCents: toNum(o.monthlyGrossTaxableCents),
+        grossCents: monthlyGrossCents,
+        sss: {
+          mscCents: toNum(o.sssMscCents),
+          eeRegCents: toNum(o.sssEeRegCents),
+          eeMpfCents: toNum(o.sssEeMpfCents),
+          eeCents: toNum(o.sssEeCents),
+          erRegCents: toNum(o.sssErRegCents),
+          erMpfCents: toNum(o.sssErMpfCents),
+          ecCents: toNum(o.sssEcCents),
+          erCents: toNum(o.sssErCents),
+          totalCents: toNum(o.sssTotalCents)
+        },
+        philhealth: {
+          salaryBaseCents: toNum(o.philhealthSalaryBaseCents),
+          totalCents: toNum(o.philhealthTotalCents),
+          eeCents: toNum(o.philhealthEeCents),
+          erCents: toNum(o.philhealthErCents)
+        },
+        pagibig: {
+          mfsBaseCents: toNum(o.pagibigMfsBaseCents),
+          eeRatePct: toNum(o.pagibigEeRatePct),
+          eeCents: toNum(o.pagibigEeCents),
+          erCents: toNum(o.pagibigErCents),
+          totalCents: toNum(o.pagibigTotalCents)
+        },
+        statutoryEeCents: toNum(o.statutoryEeCents),
+        statutoryErCents: toNum(o.statutoryErCents),
+        taxableCents: toNum(o.monthlyTaxableCents),
+        taxCents: toNum(o.monthlyTaxCents),
+        bracket,
+        totalDeductionsCents: monthlyDeductionsCents,
+        netCents: toNum(o.monthlyNetCents),
+        effectiveDeductionPct: monthlyGrossCents > 0 ? (monthlyDeductionsCents / monthlyGrossCents) * 100 : 0,
+        employerTotalCostCents: toNum(o.employerTotalCostCents)
+      },
+      semiMonthly: {
+        basicCents: toNum(o.semiBasicCents),
+        taxAllowCents: toNum(o.semiTaxAllowCents),
+        deMinimisCents: toNum(o.semiDeMinimisCents),
+        grossCents: toNum(o.semiGrossCents),
+        sssEeCents: toNum(o.semiSssEeCents),
+        philhealthEeCents: toNum(o.semiPhilhealthEeCents),
+        pagibigEeCents: toNum(o.semiPagibigEeCents),
+        statutoryEeCents: toNum(o.semiStatEeCents),
+        taxableCents: toNum(o.semiTaxableCents),
+        taxCents: toNum(o.semiTaxCents),
+        netCents: toNum(o.semiNetCents)
+      },
+      annual: {
+        bonusCents: toNum(o.annualBonusCents),
+        exemptBonusCents: toNum(o.annualExemptBonusCents),
+        taxableBonusCents: toNum(o.annualTaxableBonusCents),
+        grossCents: toNum(o.annualGrossCents),
+        statutoryEeCents: toNum(o.annualStatutoryEeCents),
+        taxableCents: toNum(o.annualTaxableCents),
+        taxCents: toNum(o.annualIncomeTaxCents),
+        netCents: toNum(o.annualNetCents)
+      }
+    };
+  }
+
+  function evaluatePayrollStrict(rawInput = {}, options = {}) {
+    const normalizedRaw = {
+      payPeriod: ['monthly', 'semi-monthly', 'annual'].includes(rawInput.payPeriod) ? rawInput.payPeriod : 'monthly',
+      basicSalary: rawInput.basicSalary === undefined ? '0' : String(rawInput.basicSalary),
+      taxableAllow: rawInput.taxableAllow === undefined ? '0' : String(rawInput.taxableAllow),
+      deMinimis: rawInput.deMinimis === undefined ? '0' : String(rawInput.deMinimis),
+      isMwe: Boolean(rawInput.isMwe),
+      auto13th: rawInput.auto13th !== undefined ? Boolean(rawInput.auto13th) : true,
+      bonusAnnualInput: rawInput.bonusAnnualInput === undefined ? '0' : String(rawInput.bonusAnnualInput)
+    };
+    const res = engine.evaluate(normalizedRaw, options);
+    if (!res.actionsAllowed) {
+      return {
+        status: res.status,
+        actionsAllowed: false,
+        errorField: res.errorField,
+        reason: res.reason,
+        reviewNotice: res.reviewNotice,
+        result: null,
+        snapshot: null
+      };
+    }
+    return {
+      status: 'ok',
+      actionsAllowed: true,
+      errorField: null,
+      reason: null,
+      reviewNotice: res.reviewNotice,
+      result: adaptSnapshot(res, normalizedRaw),
+      snapshot: res.snapshot
+    };
+  }
+
+  function evaluatePayroll(input = {}) {
+    const raw = {
+      payPeriod: ['monthly', 'semi-monthly', 'annual'].includes(input.payPeriod) ? input.payPeriod : 'monthly',
+      basicSalary: centsToDecimalStr(input.basicInputCents),
+      taxableAllow: centsToDecimalStr(input.taxableAllowCents),
+      deMinimis: centsToDecimalStr(input.deMinimisCents),
+      isMwe: Boolean(input.isMwe),
+      auto13th: input.auto13th !== undefined ? Boolean(input.auto13th) : true,
+      bonusAnnualInput: centsToDecimalStr(input.bonusAnnualInputCents)
+    };
+    const strict = evaluatePayrollStrict(raw);
+    if (!strict.actionsAllowed) {
+      return evaluatePayrollStrict({
+        payPeriod: 'monthly',
+        basicSalary: '0',
+        taxableAllow: '0',
+        deMinimis: '0',
+        isMwe: false,
+        auto13th: true,
+        bonusAnnualInput: '0'
+      }).result;
+    }
+    return strict.result;
+  }
+
+  function calculateSss(monthlyBaseCents) {
+    return evaluatePayroll({ payPeriod: 'monthly', basicInputCents: monthlyBaseCents }).monthly.sss;
+  }
+
+  function calculatePhilHealth(monthlyBaseCents) {
+    return evaluatePayroll({ payPeriod: 'monthly', basicInputCents: monthlyBaseCents }).monthly.philhealth;
+  }
+
+  function calculatePagIbig(monthlyBaseCents) {
+    return evaluatePayroll({ payPeriod: 'monthly', basicInputCents: monthlyBaseCents }).monthly.pagibig;
+  }
+
+  function calculateMonthlyWithholdingTax(taxableMonthlyCents, isMwe = false) {
+    const targetTaxable = Number.isFinite(taxableMonthlyCents) && taxableMonthlyCents > 0
+      ? Math.round(taxableMonthlyCents)
+      : 0;
+    const base = calculateSss(targetTaxable).eeCents;
+    const ph = calculatePhilHealth(targetTaxable).eeCents;
+    const pag = calculatePagIbig(targetTaxable).eeCents;
+    // Derive exact contribution base via taxableAllow so statutoryEe is offset cleanly by engine
+    const totalStatEe = targetTaxable === 0 ? 0 : base + ph + pag;
+    const res = engine.evaluate({
+      payPeriod: 'monthly',
+      basicSalary: centsToDecimalStr(targetTaxable),
+      taxableAllow: centsToDecimalStr(totalStatEe),
+      deMinimis: '0',
+      isMwe: Boolean(isMwe),
+      auto13th: false,
+      bonusAnnualInput: '0'
+    });
+    if (!res.actionsAllowed) {
+      return { taxableCents: 0, taxCents: 0, bracket: BIR_MONTHLY_BRACKETS[0], isMwe: Boolean(isMwe) };
+    }
+    const o = res.snapshot.outputs;
+    return {
+      taxableCents: toNum(o.monthlyTaxableCents),
+      taxCents: toNum(o.monthlyTaxCents),
+      bracket: findMonthlyBracket(toNum(o.monthlyMarginalRatePct), Boolean(isMwe)),
       isMwe: Boolean(isMwe)
     };
   }
-  let matched = BIR_MONTHLY_BRACKETS[0];
-  for (let i = 1; i < BIR_MONTHLY_BRACKETS.length; i++) {
-    const b = BIR_MONTHLY_BRACKETS[i];
-    if (taxable > b.minCents && taxable <= b.maxCents) {
-      matched = b;
-      break;
-    }
-    if (b.maxCents === Infinity && taxable > b.minCents) {
-      matched = b;
-    }
+
+  function calculateAnnualIncomeTax(taxableAnnualCents, isMwe = false) {
+    const targetAnnual = Number.isFinite(taxableAnnualCents) && taxableAnnualCents > 0
+      ? Math.round(taxableAnnualCents)
+      : 0;
+    const bonusCents = targetAnnual + THIRTEENTH_EXEMPT_CAP_CENTS;
+    const res = engine.evaluate({
+      payPeriod: 'monthly',
+      basicSalary: '0',
+      taxableAllow: '0',
+      deMinimis: '0',
+      isMwe: Boolean(isMwe),
+      auto13th: false,
+      bonusAnnualInput: centsToDecimalStr(bonusCents)
+    });
+    if (!res.actionsAllowed) return 0;
+    return toNum(res.snapshot.outputs.annualIncomeTaxCents);
   }
-  const excess = taxable - matched.minCents;
-  const taxCents = matched.baseTaxCents + Math.round((excess * matched.ratePct) / 100);
-  return {
-    taxableCents: taxable,
-    taxCents,
-    bracket: matched,
-    isMwe: false
-  };
-}
 
-function calculateAnnualIncomeTax(taxableAnnualCents, isMwe = false) {
-  const taxable = clampCents(taxableAnnualCents, MAX_MONTHLY_CENTS * 13);
-  if (isMwe || taxable <= 25_000_000) return 0;
-  for (let i = 1; i < BIR_ANNUAL_BRACKETS.length; i++) {
-    const b = BIR_ANNUAL_BRACKETS[i];
-    if (taxable <= b.maxCents || b.maxCents === Infinity) {
-      return b.baseTaxCents + Math.round(((taxable - b.minCents) * b.ratePct) / 100);
-    }
+  function sanitizeCsvCell(val) {
+    return kit.formatCsvCell(val);
   }
-  return 0;
-}
 
-function normalizeInput(input = {}) {
-  const payPeriod = ['monthly', 'semi-monthly', 'annual'].includes(input.payPeriod) ? input.payPeriod : 'monthly';
-  const basicInputCents = clampCents(input.basicInputCents, MAX_MONTHLY_CENTS * 12);
-  const taxableAllowCents = clampCents(input.taxableAllowCents);
-  const deMinimisCents = clampCents(input.deMinimisCents);
-  const isMwe = Boolean(input.isMwe);
-  const auto13th = input.auto13th !== undefined ? Boolean(input.auto13th) : true;
-  const bonusAnnualInputCents = clampCents(input.bonusAnnualInputCents, MAX_MONTHLY_CENTS * 12);
-  return { payPeriod, basicInputCents, taxableAllowCents, deMinimisCents, isMwe, auto13th, bonusAnnualInputCents };
-}
-
-function evaluatePayroll(input = {}) {
-  const cfg = normalizeInput(input);
-  let monthlyBasicCents = cfg.basicInputCents;
-  if (cfg.payPeriod === 'semi-monthly') {
-    monthlyBasicCents = cfg.basicInputCents * 2;
-  } else if (cfg.payPeriod === 'annual') {
-    monthlyBasicCents = Math.round(cfg.basicInputCents / 12);
+  function serializePayslipCsv(rows) {
+    return kit.serializeCsvWithBom(rows);
   }
-  monthlyBasicCents = clampCents(monthlyBasicCents);
 
-  const monthlyTaxableAllowCents = cfg.taxableAllowCents;
-  const monthlyDeMinimisCents = cfg.deMinimisCents;
-  const monthlyGrossTaxableCents = monthlyBasicCents + monthlyTaxableAllowCents;
-  const monthlyGrossCents = monthlyGrossTaxableCents + monthlyDeMinimisCents;
-
-  const contribBaseCents = monthlyBasicCents > 0 ? monthlyBasicCents : monthlyGrossTaxableCents;
-  const sss = calculateSss(contribBaseCents);
-  const philhealth = calculatePhilHealth(contribBaseCents);
-  const pagibig = calculatePagIbig(contribBaseCents);
-
-  const statutoryEeCents = sss.eeCents + philhealth.eeCents + pagibig.eeCents;
-  const statutoryErCents = sss.erCents + philhealth.erCents + pagibig.erCents;
-
-  const rawTaxableCents = Math.max(0, monthlyGrossTaxableCents - statutoryEeCents);
-  const withholding = calculateMonthlyWithholdingTax(rawTaxableCents, cfg.isMwe);
-
-  const monthlyDeductionsCents = statutoryEeCents + withholding.taxCents;
-  const monthlyNetCents = Math.max(0, monthlyGrossCents - monthlyDeductionsCents);
-  const effectiveDeductionPct = monthlyGrossCents > 0 ? (monthlyDeductionsCents / monthlyGrossCents) * 100 : 0;
-  const employerTotalCostCents = monthlyGrossCents + statutoryErCents;
-
-  // Semi-monthly exact cutoff conservation (sub-items sum strictly to cutoff gross)
-  const cutoffBasicCents = Math.round(monthlyBasicCents / 2);
-  const cutoffTaxAllowCents = Math.round(monthlyTaxableAllowCents / 2);
-  const cutoffDeMinimisCents = Math.round(monthlyDeMinimisCents / 2);
-  const cutoffGrossCents = cutoffBasicCents + cutoffTaxAllowCents + cutoffDeMinimisCents;
-  const cutoffSssEeCents = Math.round(sss.eeCents / 2);
-  const cutoffPhEeCents = Math.round(philhealth.eeCents / 2);
-  const cutoffPagEeCents = Math.round(pagibig.eeCents / 2);
-  const cutoffStatEeCents = cutoffSssEeCents + cutoffPhEeCents + cutoffPagEeCents;
-  const cutoffTaxableCents = Math.max(0, (cutoffBasicCents + cutoffTaxAllowCents) - cutoffStatEeCents);
-  const cutoffTaxCents = Math.round(withholding.taxCents / 2);
-  const cutoffNetCents = Math.max(0, cutoffGrossCents - cutoffStatEeCents - cutoffTaxCents);
-
-  // Annual summary including 13th month / bonuses & PHP 90k exemption (RA 10963)
-  const annualBonusCents = cfg.auto13th ? monthlyBasicCents : cfg.bonusAnnualInputCents;
-  const exemptBonusCents = Math.min(THIRTEENTH_EXEMPT_CAP_CENTS, annualBonusCents);
-  const taxableBonusCents = Math.max(0, annualBonusCents - THIRTEENTH_EXEMPT_CAP_CENTS);
-  const annualGrossCents = (monthlyGrossCents * 12) + annualBonusCents;
-  const annualStatutoryEeCents = statutoryEeCents * 12;
-  const annualTaxableCents = (rawTaxableCents * 12) + taxableBonusCents;
-  const annualIncomeTaxCents = calculateAnnualIncomeTax(annualTaxableCents, cfg.isMwe);
-  const annualNetCents = Math.max(0, annualGrossCents - annualStatutoryEeCents - annualIncomeTaxCents);
-
-  return {
-    config: cfg,
-    monthly: {
-      basicCents: monthlyBasicCents,
-      taxableAllowCents: monthlyTaxableAllowCents,
-      deMinimisCents: monthlyDeMinimisCents,
-      grossTaxableCents: monthlyGrossTaxableCents,
-      grossCents: monthlyGrossCents,
-      sss,
-      philhealth,
-      pagibig,
-      statutoryEeCents,
-      statutoryErCents,
-      taxableCents: withholding.taxableCents,
-      taxCents: withholding.taxCents,
-      bracket: withholding.bracket,
-      totalDeductionsCents: monthlyDeductionsCents,
-      netCents: monthlyNetCents,
-      effectiveDeductionPct,
-      employerTotalCostCents
-    },
-    semiMonthly: {
-      basicCents: cutoffBasicCents,
-      taxAllowCents: cutoffTaxAllowCents,
-      deMinimisCents: cutoffDeMinimisCents,
-      grossCents: cutoffGrossCents,
-      sssEeCents: cutoffSssEeCents,
-      philhealthEeCents: cutoffPhEeCents,
-      pagibigEeCents: cutoffPagEeCents,
-      statutoryEeCents: cutoffStatEeCents,
-      taxableCents: cutoffTaxableCents,
-      taxCents: cutoffTaxCents,
-      netCents: cutoffNetCents
-    },
-    annual: {
-      bonusCents: annualBonusCents,
-      exemptBonusCents,
-      taxableBonusCents,
-      grossCents: annualGrossCents,
-      statutoryEeCents: annualStatutoryEeCents,
-      taxableCents: annualTaxableCents,
-      taxCents: annualIncomeTaxCents,
-      netCents: annualNetCents
-    }
-  };
-}
-
-function sanitizeCsvCell(val) {
-  const str = String(val ?? '');
-  const escaped = /^[=+\-@\t\r]/.test(str) ? "'" + str : str;
-  if (/[",\n\r]/.test(escaped)) {
-    return '"' + escaped.replaceAll('"', '""') + '"';
-  }
-  return escaped;
-}
-
-if (typeof module !== 'undefined') {
-  module.exports = {
+  const exportsObj = {
     LAW_META,
     BIR_MONTHLY_BRACKETS,
     BIR_ANNUAL_BRACKETS,
     THIRTEENTH_EXEMPT_CAP_CENTS,
     isLawReviewDue,
     parseIsoUtcMs,
+    parsePhpToCentsStrict,
     parsePhpToCents,
     formatPhp,
+    formatInputPhp,
     calculateSss,
     calculatePhilHealth,
     calculatePagIbig,
     calculateMonthlyWithholdingTax,
     calculateAnnualIncomeTax,
     evaluatePayroll,
-    sanitizeCsvCell
+    evaluatePayrollStrict,
+    sanitizeCsvCell,
+    serializePayslipCsv
   };
-}
+
+  if (isCjs) {
+    module.exports = exportsObj;
+  } else {
+    Object.assign(root, exportsObj);
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this);

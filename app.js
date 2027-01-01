@@ -20,24 +20,48 @@
     bonusAnnualInputCents: 0
   };
 
+  const ZERO_STATE = {
+    payPeriod: 'monthly',
+    basicInputCents: 0,
+    taxableAllowCents: 0,
+    deMinimisCents: 0,
+    isMwe: false,
+    auto13th: true,
+    bonusAnnualInputCents: 0
+  };
+
+  const FIELD_UI = {
+    basicSalary: { inputId: 'basicSalary', wrapId: 'basicSalaryWrap', errId: 'basicSalaryError', msgKey: 'errBasicSalary', inExceptions: false },
+    taxableAllow: { inputId: 'taxableAllow', wrapId: 'taxableAllowWrap', errId: 'taxableAllowError', msgKey: 'errTaxableAllow', inExceptions: true },
+    deMinimis: { inputId: 'deMinimis', wrapId: 'deMinimisWrap', errId: 'deMinimisError', msgKey: 'errDeMinimis', inExceptions: true },
+    bonusAnnualInput: { inputId: 'custom13th', wrapId: 'bonusAnnualWrap', errId: 'custom13thError', msgKey: 'errCustom13th', inExceptions: true }
+  };
+
   let state = loadState();
+  let rawInputs = stateToRawInputs(state);
   let undoSnapshot = null;
   let toastTimer = 0;
+  let latestStrict = null;
+
+  function clampStoredCents(raw, fallback, maxCents) {
+    if (typeof raw !== 'number' || !Number.isFinite(raw) || raw < 0) return fallback;
+    return Math.min(maxCents, Math.round(raw));
+  }
 
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') {
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
           return {
             payPeriod: ['monthly', 'semi-monthly', 'annual'].includes(parsed.payPeriod) ? parsed.payPeriod : 'monthly',
-            basicInputCents: Number.isFinite(parsed.basicInputCents) ? Math.max(0, Math.round(parsed.basicInputCents)) : 4500000,
-            taxableAllowCents: Number.isFinite(parsed.taxableAllowCents) ? Math.max(0, Math.round(parsed.taxableAllowCents)) : 0,
-            deMinimisCents: Number.isFinite(parsed.deMinimisCents) ? Math.max(0, Math.round(parsed.deMinimisCents)) : 200000,
+            basicInputCents: clampStoredCents(parsed.basicInputCents, 4500000, 12_000_000_000),
+            taxableAllowCents: clampStoredCents(parsed.taxableAllowCents, 0, 1_000_000_000),
+            deMinimisCents: clampStoredCents(parsed.deMinimisCents, 200000, 1_000_000_000),
             isMwe: Boolean(parsed.isMwe),
             auto13th: parsed.auto13th !== undefined ? Boolean(parsed.auto13th) : true,
-            bonusAnnualInputCents: Number.isFinite(parsed.bonusAnnualInputCents) ? Math.max(0, Math.round(parsed.bonusAnnualInputCents)) : 0
+            bonusAnnualInputCents: clampStoredCents(parsed.bonusAnnualInputCents, 0, 12_000_000_000)
           };
         }
       }
@@ -49,6 +73,18 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {}
+  }
+
+  function stateToRawInputs(st) {
+    return {
+      payPeriod: st.payPeriod,
+      basicSalary: formatInputPhp(st.basicInputCents),
+      taxableAllow: formatInputPhp(st.taxableAllowCents),
+      deMinimis: formatInputPhp(st.deMinimisCents),
+      isMwe: st.isMwe,
+      auto13th: st.auto13th,
+      bonusAnnualInput: formatInputPhp(st.bonusAnnualInputCents)
+    };
   }
 
   function showToast(message, undoHandler = null, durationMs = 2800) {
@@ -82,11 +118,6 @@
     if (typeof toast.hidePopover === 'function') {
       try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
     }
-  }
-
-  function formatInputPhp(cents) {
-    if (!cents) return '';
-    return cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2);
   }
 
   // Wire single-language [en] safely per R127 (hidden #language kept for contract safety)
@@ -137,6 +168,19 @@
     if (metaEl && typeof LAW_META !== 'undefined') {
       metaEl.textContent = `Region: ${LAW_META.region} · Tax Year: ${LAW_META.taxYear} · Effective: ${LAW_META.effectiveFrom} · Review Due: ${LAW_META.reviewDue} · Authorities: ${LAW_META.authority}`;
     }
+    updateBasisLabels();
+  }
+
+  function updateBasisLabels() {
+    const t = messages.en;
+    const lbl = el('basicSalaryLabel');
+    if (lbl) {
+      const key = rawInputs.payPeriod === 'semi-monthly'
+        ? 'basicSalarySemi'
+        : (rawInputs.payPeriod === 'annual' ? 'basicSalaryAnnual' : 'basicSalaryMonthly');
+      lbl.dataset.text = key;
+      lbl.textContent = t[key];
+    }
   }
 
   function updateReviewBanner() {
@@ -150,30 +194,148 @@
     }
   }
 
-  function syncInputsFromState() {
-    el('basicSalary').value = formatInputPhp(state.basicInputCents);
-    el('taxableAllow').value = formatInputPhp(state.taxableAllowCents);
-    el('deMinimis').value = formatInputPhp(state.deMinimisCents);
-    el('mweToggle').checked = state.isMwe;
-    el('auto13thToggle').checked = state.auto13th;
-    el('custom13th').value = formatInputPhp(state.bonusAnnualInputCents);
-    el('custom13thWrap').hidden = state.auto13th;
+  function syncInputsFromRaw() {
+    el('basicSalary').value = rawInputs.basicSalary;
+    el('taxableAllow').value = rawInputs.taxableAllow;
+    el('deMinimis').value = rawInputs.deMinimis;
+    el('mweToggle').checked = rawInputs.isMwe;
+    el('auto13thToggle').checked = rawInputs.auto13th;
+    el('custom13th').value = rawInputs.bonusAnnualInput;
+    el('custom13thWrap').hidden = rawInputs.auto13th;
+    updateBasisLabels();
 
     for (const btn of document.querySelectorAll('.seg-btn[data-basis]')) {
-      btn.setAttribute('aria-pressed', String(btn.dataset.basis === state.payPeriod));
+      btn.setAttribute('aria-pressed', String(btn.dataset.basis === rawInputs.payPeriod));
     }
+    updatePresetStates();
+  }
+
+  function updatePresetStates() {
+    const parsedBasic = parsePhpToCentsStrict(rawInputs.basicSalary, 120_000_000);
     for (const btn of document.querySelectorAll('.preset-btn[data-preset]')) {
       const presetCents = Number(btn.dataset.preset) * 100;
-      const active = state.payPeriod === 'monthly' && state.basicInputCents === presetCents;
+      const active = parsedBasic.status === 'ok' &&
+        rawInputs.payPeriod === 'monthly' &&
+        parsedBasic.cents === presetCents;
       btn.setAttribute('aria-pressed', String(active));
     }
   }
 
-  let latestResult = null;
+  function clearFieldErrors() {
+    for (const meta of Object.values(FIELD_UI)) {
+      const inp = el(meta.inputId);
+      const wrap = el(meta.wrapId);
+      const err = el(meta.errId);
+      if (inp) {
+        inp.removeAttribute('aria-invalid');
+        inp.removeAttribute('aria-errormessage');
+      }
+      if (wrap) wrap.classList.remove('is-invalid');
+      if (err) {
+        err.textContent = '';
+        err.hidden = true;
+      }
+    }
+  }
 
-  function render() {
-    const res = evaluatePayroll(state);
-    latestResult = res;
+  function validateAllMoneyFields() {
+    const invalid = [];
+    const checks = [
+      ['basicSalary', 120_000_000],
+      ['taxableAllow', 10_000_000],
+      ['deMinimis', 10_000_000]
+    ];
+    if (!rawInputs.auto13th) checks.push(['bonusAnnualInput', 120_000_000]);
+    for (const [key, maxPhp] of checks) {
+      const r = parsePhpToCentsStrict(rawInputs[key], maxPhp);
+      if (r.status !== 'ok') invalid.push(key);
+    }
+    return invalid;
+  }
+
+  function setActionsDisabled(disabled) {
+    for (const id of ['copyBtn', 'csvBtn', 'printBtn']) {
+      const btn = el(id);
+      if (btn) btn.disabled = Boolean(disabled);
+    }
+  }
+
+  function updateHiddenAllowanceHint(m) {
+    const hint = el('hiddenAllowHint');
+    if (!hint) return;
+    const parts = [];
+    if (m.taxableAllowCents > 0) parts.push(`${formatPhp(m.taxableAllowCents)}/mo taxable allowance`);
+    if (m.deMinimisCents > 0) parts.push(`${formatPhp(m.deMinimisCents)}/mo non-taxable de minimis`);
+    const detailsOpen = Boolean(el('exceptionsDetails')?.open);
+    if (parts.length === 0 || (detailsOpen && m.basicCents > 0)) {
+      hint.hidden = true;
+      hint.textContent = '';
+      return;
+    }
+    const prefix = m.basicCents === 0 ? 'Zero basic salary; includes ' : 'Includes ';
+    hint.textContent = `${prefix}${parts.join(' + ')} (edit in Allowances below).`;
+    hint.hidden = false;
+  }
+
+  function render({ persist = false } = {}) {
+    clearFieldErrors();
+    updateBasisLabels();
+    updatePresetStates();
+
+    const evalInput = rawInputs.auto13th ? { ...rawInputs, bonusAnnualInput: '0' } : rawInputs;
+    const strict = evaluatePayrollStrict(evalInput);
+    latestStrict = strict;
+
+    if (!strict.actionsAllowed) {
+      const invalidFields = validateAllMoneyFields();
+      const targets = invalidFields.length > 0 ? invalidFields : (FIELD_UI[strict.errorField] ? [strict.errorField] : ['basicSalary']);
+      const bannerMsgs = [];
+      for (const fKey of targets) {
+        const meta = FIELD_UI[fKey];
+        if (!meta) continue;
+        const msg = messages.en[meta.msgKey];
+        bannerMsgs.push(msg);
+        const inp = el(meta.inputId);
+        const wrap = el(meta.wrapId);
+        const err = el(meta.errId);
+        if (inp) {
+          inp.setAttribute('aria-invalid', 'true');
+          inp.setAttribute('aria-errormessage', meta.errId);
+        }
+        if (wrap) wrap.classList.add('is-invalid');
+        if (err) {
+          err.textContent = msg;
+          err.hidden = false;
+        }
+        if (meta.inExceptions && el('exceptionsDetails')) {
+          el('exceptionsDetails').open = true;
+        }
+      }
+      el('invalidBanner').hidden = false;
+      el('invalidBannerText').textContent = bannerMsgs.join(' ');
+      el('heroCard').hidden = true;
+      el('payslipCard').hidden = true;
+      el('hiddenAllowHint').hidden = true;
+      el('mobileStripNet').textContent = '\u2014';
+      el('mobileStripSub').textContent = 'Invalid input \u00b7 Tap to inspect';
+      el('bracketBadge').textContent = '\u2014';
+      for (const seg of document.querySelectorAll('.tier-seg[data-tier]')) seg.classList.remove('is-active');
+      setActionsDisabled(true);
+      return;
+    }
+
+    const res = strict.result;
+    if (persist) {
+      state = { ...res.config };
+      saveState();
+    }
+
+    el('invalidBanner').hidden = true;
+    el('invalidBannerText').textContent = '';
+    el('heroCard').hidden = false;
+    el('payslipCard').hidden = false;
+    setActionsDisabled(false);
+
     const m = res.monthly;
     const s = res.semiMonthly;
     const a = res.annual;
@@ -182,13 +344,13 @@
     el('kpiCutoff').textContent = formatPhp(s.netCents);
     const keepPct = m.grossCents > 0 ? ((m.netCents / m.grossCents) * 100).toFixed(1) : '0.0';
     el('kpiKeepRate').textContent = `${keepPct}%`;
-    el('heroBracketPill').textContent = state.isMwe ? 'MWE Tax-Exempt' : `${m.bracket.ratePct}% TRAIN Bracket`;
+    el('heroBracketPill').textContent = res.config.isMwe ? 'MWE Tax-Exempt' : `${m.bracket.ratePct}% TRAIN Bracket`;
 
     el('mobileStripNet').textContent = formatPhp(m.netCents);
-    el('mobileStripSub').textContent = `Cutoff ${formatPhp(s.netCents)} · View Payslip →`;
+    el('mobileStripSub').textContent = `Cutoff ${formatPhp(s.netCents)} \u00b7 View Payslip \u2192`;
 
-    el('bracketBadge').textContent = state.isMwe ? '0% (MWE)' : m.bracket.label;
-    const activeTierId = state.isMwe ? 'b0' : m.bracket.id;
+    el('bracketBadge').textContent = res.config.isMwe ? '0% (MWE)' : m.bracket.label;
+    const activeTierId = res.config.isMwe ? 'b0' : m.bracket.id;
     for (const seg of document.querySelectorAll('.tier-seg[data-tier]')) {
       seg.classList.toggle('is-active', seg.dataset.tier === activeTierId);
     }
@@ -209,7 +371,7 @@
     el('mGross').textContent = formatPhp(m.grossCents);
     el('sGross').textContent = formatPhp(s.grossCents);
 
-    el('labelSssEe').textContent = `SSS Employee (5% · MSC ${formatPhp(m.sss.mscCents)})`;
+    el('labelSssEe').textContent = `SSS Employee (5% \u00b7 MSC ${formatPhp(m.sss.mscCents)})`;
     el('subSssDetail').textContent = m.sss.eeMpfCents > 0
       ? `Reg SS ${formatPhp(m.sss.eeRegCents)} + MPF ${formatPhp(m.sss.eeMpfCents)}`
       : (m.sss.eeCents > 0 ? `Reg SS ${formatPhp(m.sss.eeRegCents)} (no MPF <= PHP 20k)` : '');
@@ -219,7 +381,7 @@
     el('mPhEe').textContent = `-${formatPhp(m.philhealth.eeCents)}`;
     el('sPhEe').textContent = `-${formatPhp(s.philhealthEeCents)}`;
 
-    el('labelPagEe').textContent = `Pag-IBIG Employee (${m.pagibig.eeRatePct}% · max PHP 200)`;
+    el('labelPagEe').textContent = `Pag-IBIG Employee (${m.pagibig.eeRatePct}% \u00b7 max PHP 200)`;
     el('mPagEe').textContent = `-${formatPhp(m.pagibig.eeCents)}`;
     el('sPagEe').textContent = `-${formatPhp(s.pagibigEeCents)}`;
 
@@ -229,7 +391,7 @@
     el('mTaxable').textContent = formatPhp(m.taxableCents);
     el('sTaxable').textContent = formatPhp(s.taxableCents);
 
-    el('subTaxDetail').textContent = state.isMwe ? 'MWE statutory exemption' : m.bracket.label;
+    el('subTaxDetail').textContent = res.config.isMwe ? 'MWE statutory exemption' : m.bracket.label;
     el('mTax').textContent = `-${formatPhp(m.taxCents)}`;
     el('sTax').textContent = `-${formatPhp(s.taxCents)}`;
 
@@ -237,7 +399,9 @@
     el('sNet').textContent = formatPhp(s.netCents);
 
     el('ctcFoot').textContent = `Employer Cost (CTC): ${formatPhp(m.employerTotalCostCents)}/mo (SSS ER+EC ${formatPhp(m.sss.erCents)}, PhilHealth ${formatPhp(m.philhealth.erCents)}, Pag-IBIG ${formatPhp(m.pagibig.erCents)})`;
-    el('annualFoot').textContent = `Annualized (with 13th-Mo): Gross ${formatPhp(a.grossCents)} · Exempt Bonus ${formatPhp(a.exemptBonusCents)} · Annual Tax ${formatPhp(a.taxCents)} · Net ${formatPhp(a.netCents)}`;
+    el('annualFoot').textContent = `Annualized (with 13th-Mo): Gross ${formatPhp(a.grossCents)} \u00b7 Exempt Bonus ${formatPhp(a.exemptBonusCents)} \u00b7 Annual Tax ${formatPhp(a.taxCents)} \u00b7 Net ${formatPhp(a.netCents)}`;
+
+    updateHiddenAllowanceHint(m);
   }
 
   function switchTab(targetPanelId) {
@@ -258,105 +422,86 @@
   el('tabSchedules').onclick = () => switchTab('panelSchedules');
   el('mobileLiveStrip').onclick = () => switchTab('panelResult');
 
+  el('exceptionsDetails').ontoggle = () => {
+    if (latestStrict && latestStrict.actionsAllowed) {
+      updateHiddenAllowanceHint(latestStrict.result.monthly);
+    }
+  };
+
   for (const btn of document.querySelectorAll('.seg-btn[data-basis]')) {
     btn.onclick = () => {
-      state.payPeriod = btn.dataset.basis;
-      saveState();
-      syncInputsFromState();
-      render();
+      rawInputs.payPeriod = btn.dataset.basis;
+      for (const b of document.querySelectorAll('.seg-btn[data-basis]')) {
+        b.setAttribute('aria-pressed', String(b.dataset.basis === rawInputs.payPeriod));
+      }
+      render({ persist: true });
     };
   }
 
   for (const btn of document.querySelectorAll('.preset-btn[data-preset]')) {
     btn.onclick = () => {
-      state.payPeriod = 'monthly';
-      state.basicInputCents = Number(btn.dataset.preset) * 100;
-      saveState();
-      syncInputsFromState();
-      render();
+      rawInputs.payPeriod = 'monthly';
+      rawInputs.basicSalary = String(btn.dataset.preset);
+      syncInputsFromRaw();
+      render({ persist: true });
     };
   }
 
   el('basicSalary').oninput = e => {
-    state.basicInputCents = parsePhpToCents(e.target.value, 120_000_000);
-    for (const btn of document.querySelectorAll('.preset-btn[data-preset]')) {
-      const presetCents = Number(btn.dataset.preset) * 100;
-      btn.setAttribute('aria-pressed', String(state.payPeriod === 'monthly' && state.basicInputCents === presetCents));
-    }
-    saveState();
-    render();
+    rawInputs.basicSalary = e.target.value;
+    render({ persist: true });
   };
 
   el('taxableAllow').oninput = e => {
-    state.taxableAllowCents = parsePhpToCents(e.target.value);
-    saveState();
-    render();
+    rawInputs.taxableAllow = e.target.value;
+    render({ persist: true });
   };
 
   el('deMinimis').oninput = e => {
-    state.deMinimisCents = parsePhpToCents(e.target.value);
-    saveState();
-    render();
+    rawInputs.deMinimis = e.target.value;
+    render({ persist: true });
   };
 
   el('mweToggle').onchange = e => {
-    state.isMwe = e.target.checked;
-    saveState();
-    render();
+    rawInputs.isMwe = e.target.checked;
+    render({ persist: true });
   };
 
   el('auto13thToggle').onchange = e => {
-    state.auto13th = e.target.checked;
-    el('custom13thWrap').hidden = state.auto13th;
-    saveState();
-    render();
+    rawInputs.auto13th = e.target.checked;
+    el('custom13thWrap').hidden = rawInputs.auto13th;
+    if (rawInputs.auto13th && parsePhpToCentsStrict(rawInputs.bonusAnnualInput, 120_000_000).status !== 'ok') {
+      rawInputs.bonusAnnualInput = '0';
+      el('custom13th').value = '0';
+    }
+    render({ persist: true });
   };
 
   el('custom13th').oninput = e => {
-    state.bonusAnnualInputCents = parsePhpToCents(e.target.value, 120_000_000);
-    saveState();
-    render();
+    rawInputs.bonusAnnualInput = e.target.value;
+    render({ persist: true });
   };
 
-  el('sampleBtn').onclick = () => {
+  function restoreFromSnapshot(snap, msg) {
     undoSnapshot = { ...state };
-    state = { ...SAMPLE_STATE };
+    state = { ...snap };
+    rawInputs = stateToRawInputs(state);
     saveState();
-    syncInputsFromState();
-    render();
-    showToast(messages.en.sampleToast, () => {
+    syncInputsFromRaw();
+    render({ persist: false });
+    showToast(msg, () => {
       if (!undoSnapshot) return;
       state = undoSnapshot;
       undoSnapshot = null;
+      rawInputs = stateToRawInputs(state);
       saveState();
-      syncInputsFromState();
-      render();
+      syncInputsFromRaw();
+      render({ persist: false });
     });
-  };
+  }
 
-  el('clearBtn').onclick = () => {
-    undoSnapshot = { ...state };
-    state = {
-      payPeriod: 'monthly',
-      basicInputCents: 0,
-      taxableAllowCents: 0,
-      deMinimisCents: 0,
-      isMwe: false,
-      auto13th: true,
-      bonusAnnualInputCents: 0
-    };
-    saveState();
-    syncInputsFromState();
-    render();
-    showToast(messages.en.clearedToast, () => {
-      if (!undoSnapshot) return;
-      state = undoSnapshot;
-      undoSnapshot = null;
-      saveState();
-      syncInputsFromState();
-      render();
-    });
-  };
+  el('sampleBtn').onclick = () => restoreFromSnapshot(SAMPLE_STATE, messages.en.sampleToast);
+  el('clearBtn').onclick = () => restoreFromSnapshot(ZERO_STATE, messages.en.clearedToast);
 
   async function copyText(text, successMsg) {
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -383,9 +528,9 @@
   }
 
   el('copyBtn').onclick = () => {
-    if (!latestResult) return;
-    const m = latestResult.monthly;
-    const s = latestResult.semiMonthly;
+    if (!latestStrict || !latestStrict.actionsAllowed) return;
+    const m = latestStrict.result.monthly;
+    const s = latestStrict.result.semiMonthly;
     const lines = [
       'PH TRAIN Net Salary Breakdown (2025-2026)',
       `Monthly Gross: ${formatPhp(m.grossCents)}`,
@@ -401,25 +546,26 @@
   };
 
   el('csvBtn').onclick = () => {
-    if (!latestResult) return;
-    const m = latestResult.monthly;
-    const s = latestResult.semiMonthly;
+    if (!latestStrict || !latestStrict.actionsAllowed) return;
+    const m = latestStrict.result.monthly;
+    const s = latestStrict.result.semiMonthly;
+    const numCell = cents => ({ kind: 'validated-number', minor: BigInt(cents), digits: 2 });
     const rows = [
       ['Component', 'Monthly (PHP)', 'Semi-Monthly (PHP)'],
-      ['Basic Salary', (m.basicCents / 100).toFixed(2), (s.basicCents / 100).toFixed(2)],
-      ['Taxable Allowance', (m.taxableAllowCents / 100).toFixed(2), (s.taxAllowCents / 100).toFixed(2)],
-      ['De Minimis (Non-Taxable)', (m.deMinimisCents / 100).toFixed(2), (s.deMinimisCents / 100).toFixed(2)],
-      ['Total Gross Pay', (m.grossCents / 100).toFixed(2), (s.grossCents / 100).toFixed(2)],
-      ['SSS Employee (5%)', (-m.sss.eeCents / 100).toFixed(2), (-s.sssEeCents / 100).toFixed(2)],
-      ['PhilHealth Employee (2.5%)', (-m.philhealth.eeCents / 100).toFixed(2), (-s.philhealthEeCents / 100).toFixed(2)],
-      ['Pag-IBIG Employee', (-m.pagibig.eeCents / 100).toFixed(2), (-s.pagibigEeCents / 100).toFixed(2)],
-      ['Total Statutory Deductions', (-m.statutoryEeCents / 100).toFixed(2), (-s.statutoryEeCents / 100).toFixed(2)],
-      ['Taxable Compensation', (m.taxableCents / 100).toFixed(2), (s.taxableCents / 100).toFixed(2)],
-      ['BIR TRAIN Withholding Tax', (-m.taxCents / 100).toFixed(2), (-s.taxCents / 100).toFixed(2)],
-      ['Net Take-Home Pay', (m.netCents / 100).toFixed(2), (s.netCents / 100).toFixed(2)],
-      ['Employer Total Cost (CTC)', (m.employerTotalCostCents / 100).toFixed(2), (Math.round(m.employerTotalCostCents / 2) / 100).toFixed(2)]
+      ['Basic Salary', numCell(m.basicCents), numCell(s.basicCents)],
+      ['Taxable Allowance', numCell(m.taxableAllowCents), numCell(s.taxAllowCents)],
+      ['De Minimis (Non-Taxable)', numCell(m.deMinimisCents), numCell(s.deMinimisCents)],
+      ['Total Gross Pay', numCell(m.grossCents), numCell(s.grossCents)],
+      ['SSS Employee (5%)', numCell(-m.sss.eeCents), numCell(-s.sssEeCents)],
+      ['PhilHealth Employee (2.5%)', numCell(-m.philhealth.eeCents), numCell(-s.philhealthEeCents)],
+      ['Pag-IBIG Employee', numCell(-m.pagibig.eeCents), numCell(-s.pagibigEeCents)],
+      ['Total Statutory Deductions', numCell(-m.statutoryEeCents), numCell(-s.statutoryEeCents)],
+      ['Taxable Compensation', numCell(m.taxableCents), numCell(s.taxableCents)],
+      ['BIR TRAIN Withholding Tax', numCell(-m.taxCents), numCell(-s.taxCents)],
+      ['Net Take-Home Pay', numCell(m.netCents), numCell(s.netCents)],
+      ['Employer Total Cost (CTC)', numCell(m.employerTotalCostCents), numCell(Math.round(m.employerTotalCostCents / 2))]
     ];
-    const csvBody = '\uFEFF' + rows.map(r => r.map(sanitizeCsvCell).join(',')).join('\r\n');
+    const csvBody = serializePayslipCsv(rows);
     const blob = new Blob([csvBody], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -433,6 +579,7 @@
   };
 
   el('printBtn').onclick = () => {
+    if (!latestStrict || !latestStrict.actionsAllowed) return;
     window.print();
   };
 
@@ -443,7 +590,7 @@
     shareBtn.onclick = async () => {
       const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
       const title = document.title;
-      const summary = url ? `${title} — ${url}` : title;
+      const summary = url ? `${title} \u2014 ${url}` : title;
       if (typeof navigator.share === 'function') {
         try {
           await navigator.share(url ? { title, text: title, url } : { title, text: title });
@@ -460,6 +607,6 @@
 
   translate();
   updateReviewBanner();
-  syncInputsFromState();
-  render();
+  syncInputsFromRaw();
+  render({ persist: false });
 })();

@@ -50,3 +50,20 @@
 - **正式網址**：https://peterkuo.github.io/ph-train-net/
 - **發布版號**：v001
 - **公關佇列**：已透過 `publish-app.mjs ph-train-net --sync --queue` 投遞至 `webApps` 待合批收錄。
+
+## v002 A 軌 `calculator-kit` 同位取代與發布紀錄（2027-01-01）
+
+- **目前版本**：`v002 · Beta`（`version.js` 為 `v002`，正式來源已由 `calc-kit.js` + `calc-descriptor.js` 確定性 BigInt DAG 引擎同位取代，零重複公式）。
+- **R0 / 法規閘門**：`check-law-spec.mjs ph-train-net --require-r0-verified` **PASS**（`R0-VERIFIED`）；嚴格維持 `LAW_META.reviewDue = '2027-01-01'` 不順延。
+- **Parity Matrix 摘要（零功能閹割）**：
+  - `preserved`：`LAW_META` 與過期黃條、月／半月／年三種薪期、SSS 2025 15%（MSC ₱5k–35k、MPF/WISP、EC ₱10/30）、PhilHealth 5%（₱10k–100k）、Pag-IBIG ₱200 上限、BIR 月度預扣稅表與 6 段視覺級距條、RA 10963 年度表與 13 個月薪 ₱90k 免稅、半月零尾差守恆、CTC、MWE、複製摘要、雙軌防護 CSV、A4 列印、2025–26 參考費率頁、Beta 單語 `[en]` + R127/R110/R053/R098、`ph-train-net.state.v1` 無損遷移與回退。
+  - `corrected` ① **`PH-TRAIN-NET-P1-001`**：負薪（`-45000`、`−45000`）、空白、亂碼、超小數／畸形千分位／超上限輸入改由 `CalculatorKit` 10 態撤回機原生攔截，隱藏 `#heroCard`/`#payslipCard`、停用 `#copyBtn`/`#csvBtn`/`#printBtn`、標記 `aria-invalid` + `role="alert"`；零薪＋免稅津貼 ₱2,000 保留合法並明確提示來源。
+  - `corrected` ② **舊版超高薪稅損 Bug**：三方對拍抓出舊版 `calculateMonthlyWithholdingTax()` 誤將應稅月薪夾限在 `MAX_MONTHLY_CENTS`（₱10M），漏算超 ₱10M 應稅津貼之 35% 所得稅；新引擎完整精算無漏稅。
+  - `improved`：動態薪期標籤（`PHP / mo|semi-mo|yr`）、摺疊非零津貼提示、全域 `[hidden]` 列印防護（R202）、手機 `#toast` 單行化與 `.toast-undo` 44×44px 熱區。
+- **全套驗收紀錄**：
+  - 編譯與套件核對：16/16 檔案 byte-for-byte 一致（`calculator-kit.lock.json`）。
+  - 三方對拍（舊 × 新 × 獨立 Oracle）：**1,500 組**情境（975 組有效對拍 **0 未決差異**、225 組非法撤回、225 組變形測試、75 組恢復序列、5/5 突變 100% 攔截、51/51 outputs 型別一致為 `bigint`）。
+  - `node --test tools/verify.mjs`：**21 / 21 PASS**。
+  - `node tools/verify-calc-app.mjs ph-train-net --require-law-spec --smoke`：**ok: true**（15/15 Oracle、8/8 R230、lint `0 error / 0 warn`、smoke `8/8 gates`）。
+  - Chrome 無頭實測與截圖自評（評審團 2.1）：**96 / 100**（0 P0 / 0 P1；桌機 `1280×800` `scrollWidth=1265, shRatio=1.06, header=44.1px`；手機 `390×844` `scrollWidth=390, header=44.1px, tinyControls=[]`；`offline.html` `file://` 與 `fixedHTML` 歸檔檢查全過；`consoleErrors=[]`）。
+- **已清理**：暫存截圖與舊版基準僅存對話 scratch，專案工作區零暫存殘留。

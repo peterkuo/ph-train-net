@@ -1,0 +1,691 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "ph-train-net",
+  "cases": [
+    {
+      "id": "PH-LAW-SPEC-01-250K-ZERO",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "ph-train-2025-2026",
+      "sourceRefs": [
+        "BIR-TRAIN-S1",
+        "docs/LAW-SPEC.md#case-1"
+      ],
+      "input": {
+        "payPeriod": "monthly",
+        "basicSalary": "0",
+        "taxableAllow": "0",
+        "deMinimis": "0",
+        "isMwe": false,
+        "auto13th": false,
+        "bonusAnnualInput": "340000"
+      },
+      "expected": {
+        "annualExemptBonusCents": "9000000",
+        "annualTaxableCents": "25000000",
+        "annualIncomeTaxCents": "0",
+        "annualMarginalRatePct": "0"
+      },
+      "derivation": [
+        "Bonus PHP 340,000 - PHP 90,000 exemption = PHP 250,000 annual taxable income",
+        "RA 10963 2023-2026 schedule: 0 to PHP 250,000 is 0% -> tax = PHP 0.00"
+      ]
+    },
+    {
+      "id": "PH-LAW-SPEC-02-400K",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "ph-train-2025-2026",
+      "sourceRefs": [
+        "BIR-TRAIN-S1",
+        "docs/LAW-SPEC.md#case-2"
+      ],
+      "input": {
+        "payPeriod": "monthly",
+        "basicSalary": "0",
+        "taxableAllow": "0",
+        "deMinimis": "0",
+        "isMwe": false,
+        "auto13th": false,
+        "bonusAnnualInput": "490000"
+      },
+      "expected": {
+        "annualTaxableCents": "40000000",
+        "annualIncomeTaxCents": "2250000",
+        "annualMarginalRatePct": "15"
+      },
+      "derivation": [
+        "Bonus PHP 490,000 - PHP 90,000 exemption = PHP 400,000 annual taxable",
+        "(400,000 - 250,000) * 15% = 150,000 * 0.15 = PHP 22,500.00"
+      ]
+    },
+    {
+      "id": "PH-LAW-SPEC-03-600K",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "ph-train-2025-2026",
+      "sourceRefs": [
+        "BIR-TRAIN-S1",
+        "docs/LAW-SPEC.md#case-3"
+      ],
+      "input": {
+        "payPeriod": "monthly",
+        "basicSalary": "0",
+        "taxableAllow": "0",
+        "deMinimis": "0",
+        "isMwe": false,
+        "auto13th": false,
+        "bonusAnnualInput": "690000"
+      },
+      "expected": {
+        "annualTaxableCents": "60000000",
+        "annualIncomeTaxCents": "6250000",
+        "annualMarginalRatePct": "20"
+      },
+      "derivation": [
+        "Bonus PHP 690,000 - PHP 90,000 exemption = PHP 600,000 annual taxable",
+        "22,500 + (600,000 - 400,000) * 20% = 22,500 + 40,000 = PHP 62,500.00"
+      ]
+    },
+    {
+      "id": "PH-LAW-SPEC-04-1000K",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "ph-train-2025-2026",
+      "sourceRefs": [
+        "BIR-TRAIN-S1",
+        "docs/LAW-SPEC.md#case-4"
+      ],
+      "input": {
+        "payPeriod": "monthly",
+        "basicSalary": "0",
+        "taxableAllow": "0",
+        "deMinimis": "0",
+        "isMwe": false,
+        "auto13th": false,
+        "bonusAnnualInput": "1090000"
+      },
+      "expected": {
+        "annualTaxableCents": "100000000",
+        "annualIncomeTaxCents": "15250000",
+        "annualMarginalRatePct": "25"
+      },
+      "derivation": [
+        "Bonus PHP 1,090,000 - PHP 90,000 exemption = PHP 1,000,000 annual taxable",
+        "102,500 + (1,000,000 - 800,000) * 25% = 102,500 + 50,000 = PHP 152,500.00"
+      ]
+    },
+    {
+      "id": "PH-LAW-SPEC-05-2500K",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "ph-train-2025-2026",
+      "sourceRefs": [
+        "RA10963-S2",
+        "docs/LAW-SPEC.md#case-5"
+      ],
+      "input": {
+        "payPeriod": "monthly",
+        "basicSalary": "0",
+        "taxableAllow": "0",
+        "deMinimis": "0",
+        "isMwe": false,
+        "auto13th": false,
+        "bonusAnnualInput": "2590000"
+      },
+      "expected": {
+        "annualTaxableCents": "250000000",
+        "annualIncomeTaxCents": "55250000",
+        "annualMarginalRatePct": "30"
+      },
+      "derivation": [
+        "Bonus PHP 2,590,000 - PHP 90,000 exemption = PHP 2,500,000 annual taxable",
+        "402,500 + (2,500,000 - 2,000,000) * 30% = 402,500 + 150,000 = PHP 552,500.00"
+      ]
+    },
+    {
+      "id": "PH-LAW-SPEC-06-9000K-35PCT",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-train-2025-2026",
+      "sourceRefs": [
+        "RA10963-S2"
+      ],
+      "input": {
+        "payPeriod": "monthly",
+        "basicSalary": "0",
+        "taxableAllow": "0",
+        "deMinimis": "0",
+        "isMwe": false,
+        "auto13th": false,
+        "bonusAnnualInput": "9090000"
+      },
+      "expected": {
+        "annualTaxableCents": "900000000",
+        "annualIncomeTaxCents": "255250000",
+        "annualMarginalRatePct": "35"
+      },
+      "derivation": [
+        "Bonus PHP 9,090,000 - PHP 90,000 exemption = PHP 9,000,000 annual taxable",
+        "2,202,500 + (9,000,000 - 8,000,000) * 35% = 2,202,500 + 350,000 = PHP 2,552,500.00"
+      ]
+    },
+    {
+      "id": "PH-PAYROLL-SAMPLE-45K-DE-MINIMIS-2K",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-train-2025-2026",
+      "sourceRefs": [
+        "BIR-TRAIN-S1",
+        "SSS-Circ-2024-006",
+        "PhilHealth-RA11223",
+        "Pag-IBIG-HDMF"
+      ],
+      "input": {
+        "payPeriod": "monthly",
+        "basicSalary": "45000",
+        "taxableAllow": "0",
+        "deMinimis": "2000",
+        "isMwe": false,
+        "auto13th": true,
+        "bonusAnnualInput": "0"
+      },
+      "expected": {
+        "monthlyGrossCents": "4700000",
+        "sssMscCents": "3500000",
+        "sssEeRegCents": "100000",
+        "sssEeMpfCents": "75000",
+        "sssEeCents": "175000",
+        "sssErCents": "353000",
+        "philhealthEeCents": "112500",
+        "pagibigEeCents": "20000",
+        "statutoryEeCents": "307500",
+        "monthlyTaxableCents": "4192500",
+        "monthlyTaxCents": "359340",
+        "monthlyMarginalRatePct": "20",
+        "monthlyNetCents": "4033160",
+        "employerTotalCostCents": "5185500",
+        "semiGrossCents": "2350000",
+        "semiStatEeCents": "153750",
+        "semiTaxCents": "179670",
+        "semiNetCents": "2016580",
+        "annualExemptBonusCents": "4500000",
+        "annualTaxableBonusCents": "0",
+        "annualTaxableCents": "50310000",
+        "annualIncomeTaxCents": "4312000"
+      },
+      "derivation": [
+        "SSS MSC capped at PHP 35,000: EE Reg 1,000 + MPF 750 = 1,750; ER 2,000 + 1,500 + EC 30 = 3,530",
+        "PhilHealth 5% of 45,000 = 2,250 -> EE 1,125 / ER 1,125; Pag-IBIG 2% cap 10,000 -> EE 200 / ER 200",
+        "Statutory EE = 3,075.00; Taxable = 45,000 - 3,075 = 41,925.00",
+        "Monthly BIR tax = 1,875 + 20% * (41,925 - 33,333) = 3,593.40; Net = 47,000 - 3,075 - 3,593.40 = 40,331.60",
+        "Annualized taxable = 41,925 * 12 = 503,100; Annual tax = 22,500 + 20% * 103,100 = 43,120.00"
+      ]
+    },
+    {
+      "id": "PH-SSS-FLOOR-5000-PAGIBIG-1PCT-1500",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-train-2025-2026",
+      "sourceRefs": [
+        "SSS-Circ-2024-006",
+        "PhilHealth-RA11223",
+        "Pag-IBIG-HDMF"
+      ],
+      "input": {
+        "payPeriod": "monthly",
+        "basicSalary": "1500",
+        "taxableAllow": "0",
+        "deMinimis": "0",
+        "isMwe": false,
+        "auto13th": true,
+        "bonusAnnualInput": "0"
+      },
+      "expected": {
+        "sssMscCents": "500000",
+        "sssEeCents": "25000",
+        "sssEcCents": "1000",
+        "sssErCents": "51000",
+        "philhealthEeCents": "25000",
+        "pagibigEeRatePct": "1",
+        "pagibigEeCents": "1500",
+        "pagibigErCents": "3000",
+        "statutoryEeCents": "51500",
+        "monthlyTaxableCents": "98500",
+        "monthlyTaxCents": "0",
+        "monthlyNetCents": "98500"
+      },
+      "derivation": [
+        "SSS MSC floor PHP 5,000: EE 250, ER 500 + EC 10 = 510",
+        "PhilHealth floor PHP 10,000: EE 250; Pag-IBIG <= 1,500 uses 1% EE = 15, 2% ER = 30",
+        "Statutory EE = 515.00; Taxable = 985.00 -> 0% tax; Net = 985.00"
+      ]
+    },
+    {
+      "id": "PH-SSS-STEP-BOUNDARY-5250",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-train-2025-2026",
+      "sourceRefs": [
+        "SSS-Circ-2024-006"
+      ],
+      "input": {
+        "payPeriod": "monthly",
+        "basicSalary": "5250",
+        "taxableAllow": "0",
+        "deMinimis": "0",
+        "isMwe": false,
+        "auto13th": true,
+        "bonusAnnualInput": "0"
+      },
+      "expected": {
+        "sssMscCents": "550000",
+        "sssEeCents": "27500",
+        "sssErCents": "56000"
+      },
+      "derivation": [
+        "floor((5,250 + 250) / 500) * 500 = 5,500 MSC",
+        "EE 5% = 275.00; ER 10% + EC 10 = 560.00"
+      ]
+    },
+    {
+      "id": "PH-PHILHEALTH-CEILING-150K-13TH-CAP",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-train-2025-2026",
+      "sourceRefs": [
+        "PhilHealth-RA11223",
+        "RA10963-S2"
+      ],
+      "input": {
+        "payPeriod": "monthly",
+        "basicSalary": "150000",
+        "taxableAllow": "0",
+        "deMinimis": "0",
+        "isMwe": false,
+        "auto13th": true,
+        "bonusAnnualInput": "0"
+      },
+      "expected": {
+        "philhealthEeCents": "250000",
+        "statutoryEeCents": "445000",
+        "monthlyTaxableCents": "14555000",
+        "monthlyTaxCents": "2826255",
+        "monthlyMarginalRatePct": "25",
+        "monthlyNetCents": "11728745",
+        "annualExemptBonusCents": "9000000",
+        "annualTaxableBonusCents": "6000000",
+        "annualTaxableCents": "180660000",
+        "annualIncomeTaxCents": "35415000"
+      },
+      "derivation": [
+        "PhilHealth ceiling PHP 100,000 -> 5% / 2 = PHP 2,500 EE; SSS EE = 1,750; Pag-IBIG EE = 200; Stat = 4,450",
+        "Monthly taxable = 145,550 -> 8,541.80 + 25% * (145,550 - 66,667) = 28,262.55; Net = 117,287.45",
+        "13th month 150,000 -> 90,000 exempt + 60,000 taxable; Annual taxable = 1,806,600 -> 102,500 + 25% * 1,006,600 = 354,150.00"
+      ]
+    },
+    {
+      "id": "PH-MWE-EXEMPT-25K",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-train-2025-2026",
+      "sourceRefs": [
+        "BIR-TRAIN-S1"
+      ],
+      "input": {
+        "payPeriod": "monthly",
+        "basicSalary": "25000",
+        "taxableAllow": "0",
+        "deMinimis": "0",
+        "isMwe": true,
+        "auto13th": true,
+        "bonusAnnualInput": "0"
+      },
+      "expected": {
+        "statutoryEeCents": "207500",
+        "monthlyTaxableCents": "2292500",
+        "monthlyTaxCents": "0",
+        "monthlyMarginalRatePct": "0",
+        "monthlyNetCents": "2292500",
+        "annualIncomeTaxCents": "0"
+      },
+      "derivation": [
+        "SSS MSC 25,000 (EE 1,250) + PhilHealth 25,000*2.5% (EE 625) + Pag-IBIG (EE 200) = 2,075.00",
+        "MWE statutory exemption forces monthly and annual income tax = 0"
+      ]
+    },
+    {
+      "id": "PH-ANNUAL-BASIS-540K",
+      "kind": "historical-regression",
+      "origin": "historical-regression",
+      "ruleVersion": "ph-train-2025-2026",
+      "sourceRefs": [
+        "docs/review.local/CODEX-REVIEW.md"
+      ],
+      "input": {
+        "payPeriod": "annual",
+        "basicSalary": "540000",
+        "taxableAllow": "0",
+        "deMinimis": "0",
+        "isMwe": false,
+        "auto13th": true,
+        "bonusAnnualInput": "0"
+      },
+      "expected": {
+        "monthlyBasicCents": "4500000",
+        "monthlyTaxableCents": "4192500",
+        "monthlyTaxCents": "359340",
+        "monthlyNetCents": "3833160"
+      },
+      "derivation": [
+        "Annual PHP 540,000 / 12 = PHP 45,000 monthly basic; no de minimis",
+        "Net = 45,000 - 3,075 - 3,593.40 = 38,331.60"
+      ]
+    },
+    {
+      "id": "PH-SEMI-MONTHLY-22500",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-train-2025-2026",
+      "sourceRefs": [
+        "BIR-TRAIN-S1"
+      ],
+      "input": {
+        "payPeriod": "semi-monthly",
+        "basicSalary": "22500",
+        "taxableAllow": "0",
+        "deMinimis": "0",
+        "isMwe": false,
+        "auto13th": true,
+        "bonusAnnualInput": "0"
+      },
+      "expected": {
+        "monthlyBasicCents": "4500000",
+        "monthlyNetCents": "3833160",
+        "semiNetCents": "1916580"
+      },
+      "derivation": [
+        "Semi-monthly PHP 22,500 * 2 = PHP 45,000 monthly basic",
+        "Monthly net 38,331.60 -> semi-monthly net 19,165.80"
+      ]
+    },
+    {
+      "id": "PH-ZERO-BASIC-WITH-DEMINIMIS",
+      "kind": "historical-regression",
+      "origin": "historical-regression",
+      "ruleVersion": "ph-train-2025-2026",
+      "sourceRefs": [
+        "docs/review.local/CODEX-REVIEW.md#PH-TRAIN-NET-P1-001"
+      ],
+      "input": {
+        "payPeriod": "monthly",
+        "basicSalary": "0",
+        "taxableAllow": "0",
+        "deMinimis": "2000",
+        "isMwe": false,
+        "auto13th": true,
+        "bonusAnnualInput": "0"
+      },
+      "expected": {
+        "monthlyBasicCents": "0",
+        "monthlyGrossCents": "200000",
+        "statutoryEeCents": "0",
+        "monthlyTaxCents": "0",
+        "monthlyNetCents": "200000"
+      },
+      "derivation": [
+        "Zero basic salary with PHP 2,000 non-taxable de minimis -> no statutory deductions or tax; net = PHP 2,000.00"
+      ]
+    },
+    {
+      "id": "PH-ZERO-ALL",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-train-2025-2026",
+      "sourceRefs": [
+        "BIR-TRAIN-S1"
+      ],
+      "input": {
+        "payPeriod": "monthly",
+        "basicSalary": "0",
+        "taxableAllow": "0",
+        "deMinimis": "0",
+        "isMwe": false,
+        "auto13th": true,
+        "bonusAnnualInput": "0"
+      },
+      "expected": {
+        "monthlyGrossCents": "0",
+        "statutoryEeCents": "0",
+        "monthlyTaxCents": "0",
+        "monthlyNetCents": "0",
+        "annualIncomeTaxCents": "0"
+      },
+      "derivation": [
+        "Zero compensation and zero allowances yield zero contributions, tax, and net pay"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "PH-TRAIN-AMOUNT-001: Non-negative PHP with 2 decimals and comma grouping up to 120,000,000.00",
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": true,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "12000000000",
+      "grouped": [
+        "45,000.00",
+        4500000
+      ],
+      "extra": [
+        [
+          "-45000",
+          null
+        ],
+        [
+          "−45000",
+          null
+        ],
+        [
+          "45000.123",
+          null
+        ],
+        [
+          "1,23",
+          null
+        ],
+        [
+          "abc",
+          null
+        ],
+        [
+          "120000000.00",
+          12000000000
+        ],
+        [
+          "120000000.01",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "basicSalaryField": {
+        "basis": "PH-TRAIN-NET-P1-001: Negative/blank/invalid basicSalary retracts net pay and disables exports",
+        "field": "basicSalary",
+        "outputId": "monthlyNetCents",
+        "valid": [
+          "45000",
+          4033160
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-45000",
+            null
+          ],
+          [
+            "−45000",
+            null
+          ],
+          [
+            "12abc",
+            null
+          ],
+          [
+            "45,00",
+            null
+          ],
+          [
+            "120000000.01",
+            null
+          ],
+          [
+            "0",
+            200000
+          ],
+          [
+            "45000",
+            4033160
+          ]
+        ]
+      },
+      "deMinimisField": {
+        "basis": "PH-TRAIN-FIELD-DEMINIMIS: Invalid deMinimis retracts monthlyNetCents cleanly",
+        "field": "deMinimis",
+        "outputId": "monthlyNetCents",
+        "valid": [
+          "2000",
+          4033160
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-100",
+            null
+          ],
+          [
+            "2000.005",
+            null
+          ],
+          [
+            "0",
+            3833160
+          ],
+          [
+            "2000",
+            4033160
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "sssStepBoundary": {
+        "basis": "SSS-Circ-2024-006: MSC shifts from PHP 5,000 to PHP 5,500 at PHP 5,250.00",
+        "field": "basicSalary",
+        "outputId": "sssMscCents",
+        "before": [
+          "5249.99",
+          500000
+        ],
+        "at": [
+          "5250.00",
+          550000
+        ],
+        "after": [
+          "5250.01",
+          550000
+        ]
+      },
+      "sssEcBoundary": {
+        "basis": "SSS-Circ-2024-006: EC jumps from PHP 10 to PHP 30 at MSC PHP 15,000 (salary PHP 14,750.00)",
+        "field": "basicSalary",
+        "outputId": "sssEcCents",
+        "before": [
+          "14749.99",
+          1000
+        ],
+        "at": [
+          "14750.00",
+          3000
+        ],
+        "after": [
+          "14750.01",
+          3000
+        ]
+      },
+      "pagibigRateBoundary": {
+        "basis": "Pag-IBIG HDMF: EE rate increases from 1% to 2% above PHP 1,500.00",
+        "field": "basicSalary",
+        "outputId": "pagibigEeRatePct",
+        "before": [
+          "1499.99",
+          1
+        ],
+        "at": [
+          "1500.00",
+          1
+        ],
+        "after": [
+          "1500.01",
+          2
+        ]
+      },
+      "monthlyBracket20833Boundary": {
+        "basis": "BIR revised monthly table: 0% to 15% bracket transition at PHP 20,833.00 taxable (salary 22,726.15)",
+        "field": "basicSalary",
+        "outputId": "monthlyMarginalRatePct",
+        "before": [
+          "22726.14",
+          0
+        ],
+        "at": [
+          "22726.15",
+          0
+        ],
+        "after": [
+          "22726.16",
+          15
+        ]
+      },
+      "trainAnnual250kBoundary": {
+        "basis": "RA 10963 Sec 24(A)(2)(a): 0% to 15% annual bracket transition at PHP 250,000.00 taxable",
+        "field": "bonusAnnualInput",
+        "outputId": "annualMarginalRatePct",
+        "before": [
+          {
+            "basicSalary": "0",
+            "auto13th": false,
+            "bonusAnnualInput": "339999.99"
+          },
+          0
+        ],
+        "at": [
+          {
+            "basicSalary": "0",
+            "auto13th": false,
+            "bonusAnnualInput": "340000.00"
+          },
+          0
+        ],
+        "after": [
+          {
+            "basicSalary": "0",
+            "auto13th": false,
+            "bonusAnnualInput": "340000.01"
+          },
+          15
+        ]
+      }
+    }
+  }
+}

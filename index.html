@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -81,11 +83,13 @@
           </div>
 
           <div class="field-group">
-            <label for="basicSalary" class="field-label" data-text="basicSalaryLabel">Basic Salary (PHP)</label>
-            <div class="money-input-wrap">
+            <label for="basicSalary" id="basicSalaryLabel" class="field-label" data-text="basicSalaryMonthly">Basic Salary (PHP / mo)</label>
+            <div class="money-input-wrap" id="basicSalaryWrap">
               <span class="currency-prefix" aria-hidden="true">&#x20B1;</span>
               <input id="basicSalary" type="text" inputmode="decimal" size="1" autocomplete="off" placeholder="45,000.00" dir="ltr" value="45000">
             </div>
+            <small id="basicSalaryError" class="field-error" role="alert" hidden></small>
+            <small id="hiddenAllowHint" class="hint-text" hidden></small>
             <div class="preset-row" role="group" aria-label="Quick salary presets">
               <button type="button" class="preset-btn" data-preset="18000" dir="ltr">&#x20B1;18k</button>
               <button type="button" class="preset-btn" data-preset="25000" dir="ltr">&#x20B1;25k</button>
@@ -100,18 +104,20 @@
             <div class="exceptions-grid">
               <label class="field-group">
                 <span class="field-label" data-text="taxableAllowLabel">Taxable Allowance / OT (PHP/mo)</span>
-                <div class="money-input-wrap">
+                <div class="money-input-wrap" id="taxableAllowWrap">
                   <span class="currency-prefix" aria-hidden="true">&#x20B1;</span>
                   <input id="taxableAllow" type="text" inputmode="decimal" size="1" autocomplete="off" placeholder="0.00" dir="ltr" value="0">
                 </div>
+                <small id="taxableAllowError" class="field-error" role="alert" hidden></small>
               </label>
 
               <label class="field-group">
                 <span class="field-label" data-text="deMinimisLabel">Non-Taxable De Minimis (PHP/mo)</span>
-                <div class="money-input-wrap">
+                <div class="money-input-wrap" id="deMinimisWrap">
                   <span class="currency-prefix" aria-hidden="true">&#x20B1;</span>
                   <input id="deMinimis" type="text" inputmode="decimal" size="1" autocomplete="off" placeholder="2,000.00" dir="ltr" value="2000">
                 </div>
+                <small id="deMinimisError" class="field-error" role="alert" hidden></small>
                 <small class="hint-text" data-text="deMinimisHint">BIR-exempt allowances (e.g. rice subsidy &lt;= PHP 2,000/mo, uniform, medical).</small>
               </label>
 
@@ -127,10 +133,11 @@
 
               <label id="custom13thWrap" class="field-group" hidden>
                 <span class="field-label" data-text="custom13thLabel">Annual 13th-Month &amp; Bonuses (PHP/yr)</span>
-                <div class="money-input-wrap">
+                <div class="money-input-wrap" id="bonusAnnualWrap">
                   <span class="currency-prefix" aria-hidden="true">&#x20B1;</span>
                   <input id="custom13th" type="text" inputmode="decimal" size="1" autocomplete="off" placeholder="0.00" dir="ltr" value="0">
                 </div>
+                <small id="custom13thError" class="field-error" role="alert" hidden></small>
               </label>
             </div>
           </details>
@@ -164,7 +171,12 @@
       </section>
 
       <section id="panelResult" class="panel right-col" aria-labelledby="tabPayslip">
-        <article class="card hero-card" aria-live="polite">
+        <div id="invalidBanner" class="card invalid-banner" role="alert" hidden>
+          <strong data-text="invalidBannerTitle">Invalid input — calculation paused</strong>
+          <p id="invalidBannerText"></p>
+        </div>
+
+        <article id="heroCard" class="card hero-card" aria-live="polite">
           <div class="hero-top">
             <span class="hero-label" data-text="heroNetLabel">Estimated Monthly Net Take-Home</span>
             <span id="heroBracketPill" class="status-pill num" dir="ltr">20% TRAIN Bracket</span>
@@ -184,7 +196,7 @@
           </div>
         </article>
 
-        <article class="card payslip-card">
+        <article id="payslipCard" class="card payslip-card">
           <div class="payslip-head">
             <div>
               <h2 class="card-title" data-text="payslipTitle">Payroll Breakdown</h2>

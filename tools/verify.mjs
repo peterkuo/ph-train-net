@@ -461,3 +461,96 @@ test('interactive controls with ids in index.html are wired in scripts', () => {
     assert.ok(wired, `Orphan <${tag} id="${id}"> in index.html is never referenced by any script`);
   }
 });
+
+test('CalculatorKit migration: LAW-SPEC spot checks, P1-001 negative retraction, clamp-bug fix, and state rollback', () => {
+  // 5 independent spot checks from docs/LAW-SPEC.md (RA 10963 2023-2026 annual schedule)
+  const lawCases = [
+    ['340000', 25_000_000, 0],
+    ['490000', 40_000_000, 2_250_000],
+    ['690000', 60_000_000, 6_250_000],
+    ['1090000', 100_000_000, 15_250_000],
+    ['2590000', 250_000_000, 55_250_000],
+    ['9090000', 900_000_000, 255_250_000]
+  ];
+  for (const [bonusAnnualInput, expTaxable, expTax] of lawCases) {
+    const r = calc.evaluatePayrollStrict({
+      payPeriod: 'monthly',
+      basicSalary: '0',
+      taxableAllow: '0',
+      deMinimis: '0',
+      isMwe: false,
+      auto13th: false,
+      bonusAnnualInput
+    });
+    assert.equal(r.actionsAllowed, true);
+    assert.equal(r.result.annual.taxableCents, expTaxable);
+    assert.equal(r.result.annual.taxCents, expTax);
+  }
+
+  // PH-TRAIN-NET-P1-001: Negative/blank/invalid inputs must retract cleanly (never list PHP 2,000 de minimis as net!)
+  for (const bad of ['-45000', '\u221245000', '', '12abc', '45,00', '45000.123']) {
+    const r = calc.evaluatePayrollStrict({
+      payPeriod: 'monthly',
+      basicSalary: bad,
+      taxableAllow: '0',
+      deMinimis: '2000',
+      isMwe: false,
+      auto13th: true,
+      bonusAnnualInput: '0'
+    });
+    assert.equal(r.actionsAllowed, false, `Expected retraction for basicSalary=${JSON.stringify(bad)}`);
+    assert.equal(r.result, null);
+    assert.equal(r.snapshot, null);
+  }
+
+  // Zero basic salary with PHP 2,000 de minimis remains explicitly valid
+  const zeroWithDm = calc.evaluatePayrollStrict({
+    payPeriod: 'monthly',
+    basicSalary: '0',
+    taxableAllow: '0',
+    deMinimis: '2000',
+    isMwe: false,
+    auto13th: true,
+    bonusAnnualInput: '0'
+  });
+  assert.equal(zeroWithDm.actionsAllowed, true);
+  assert.equal(zeroWithDm.result.monthly.netCents, 200_000);
+
+  // Corrected legacy bug: taxable allowance pushing monthly taxable > PHP 10M must NOT be clamped
+  const over10m = calc.evaluatePayrollStrict({
+    payPeriod: 'monthly',
+    basicSalary: '10000000',
+    taxableAllow: '500000',
+    deMinimis: '0',
+    isMwe: false,
+    auto13th: true,
+    bonusAnnualInput: '0'
+  });
+  assert.equal(over10m.actionsAllowed, true);
+  assert.equal(over10m.result.monthly.taxableCents, 1_049_555_000);
+
+  // Non-destructive state migration & rollback check on ph-train-net.state.v1
+  const legacySaved = {
+    payPeriod: 'annual',
+    basicInputCents: 54_000_000,
+    taxableAllowCents: 100_000,
+    deMinimisCents: 200_000,
+    isMwe: false,
+    auto13th: true,
+    bonusAnnualInputCents: 0
+  };
+  const serializedV1 = JSON.stringify(legacySaved);
+  const loadedInNew = JSON.parse(serializedV1);
+  const evalNew = calc.evaluatePayrollStrict({
+    payPeriod: loadedInNew.payPeriod,
+    basicSalary: calc.formatInputPhp(loadedInNew.basicInputCents),
+    taxableAllow: calc.formatInputPhp(loadedInNew.taxableAllowCents),
+    deMinimis: calc.formatInputPhp(loadedInNew.deMinimisCents),
+    isMwe: loadedInNew.isMwe,
+    auto13th: loadedInNew.auto13th,
+    bonusAnnualInput: calc.formatInputPhp(loadedInNew.bonusAnnualInputCents)
+  });
+  assert.equal(evalNew.actionsAllowed, true);
+  const roundTripped = JSON.parse(JSON.stringify(evalNew.result.config));
+  assert.deepEqual(roundTripped, legacySaved);
+});
